@@ -47,6 +47,10 @@ export function initLuxuryMotion(): () => void {
   if (!brandIntroWillPlay) {
     setupHeroIntro()
   }
+  // FS-021 — PRIMEIRO setup: o pin-spacer da prancha precisa existir quando os
+  // demais triggers medem posições. Chamado SÓ depois do guard de
+  // prefersReducedMotion() acima → em reduced-motion nenhum pin é criado.
+  setupPixelRailScroll()
   setupScrubStatements()
   // setupFlightScene() APOSENTADO (FS-010.8, plano §1.3): a câmera 3D do
   // Flight foi substituída pela prancha estática de figuras.
@@ -570,4 +574,94 @@ function setupIconFlight(): void {
     section.addEventListener('pointermove', onMove, { passive: true })
     section.addEventListener('pointerleave', onLeave)
   })
+}
+
+/* ---------- FS-021 · prancha dirigida por ROLL (pin + scrub) ----------
+   O scroll vertical da página driveia o `scrollLeft` do trilho. Durante o pin
+   `scrollLeft` é SOMENTE SAÍDA — nenhum input horizontal do usuário é lido.
+
+   Contrato de dados escrito aqui e lido por `PixelGallery.tsx`:
+     - `data-pin-start` / `data-pin-end` (scrollY de início/fim, a cada refresh)
+     - `data-pin-active` ('1' durante o pin)
+     - classe `is-scrub` na section → CSS (overflow hidden + hint "// role")
+       e o ramo de teclado do trilho.
+
+   A ordem em `initLuxuryMotion()` é parte do contrato: este setup roda DEPOIS
+   do guard `if (prefersReducedMotion()) return …`, então em reduced-motion não
+   existe pin-spacer, nem classe, nem listener/observer algum (teste 8). */
+function setupPixelRailScroll(): void {
+  const section = document.querySelector<HTMLElement>('#pixel-world')
+  const rail = section?.querySelector<HTMLElement>('.prancha__grid--rail')
+  if (!section || !rail) return
+
+  const mm = gsap.matchMedia()
+  mm.add(
+    '(min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)',
+    () => {
+      const distance = () => Math.max(0, rail.scrollWidth - rail.clientWidth)
+      if (distance() <= 0) return // nada a percorrer → sem pin
+      section.classList.add('is-scrub') // overflow oculto + hint "// role"
+
+      const tween = gsap.to(rail, {
+        scrollLeft: () => distance(), // SAÍDA do scrub
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 64px', // abaixo da .chrome-bar rolada
+          end: () => '+=' + distance(), // ≈1640px em 1440 (1:1 com o trilho)
+          pin: true,
+          scrub: 0.6, // padrão do projeto (setupScrubStatements)
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onRefresh: (self) => {
+            // contrato p/ PixelGallery.tsx (nunca obsoletos: setup+resize+tema)
+            section.dataset.pinStart = String(Math.round(self.start))
+            section.dataset.pinEnd = String(Math.round(self.end))
+          },
+          onToggle: (self) => {
+            section.dataset.pinActive = self.isActive ? '1' : '0'
+          },
+        },
+      })
+      void tween
+
+      // refresh explícito: resize (debounce 150ms) + troca de tema (<html class>)
+      let raf = 0
+      let timer = 0
+      const scheduleRefresh = () => {
+        if (raf) return
+        raf = requestAnimationFrame(() => {
+          raf = 0
+          ScrollTrigger.refresh()
+        })
+      }
+      const onResize = () => {
+        clearTimeout(timer)
+        timer = setTimeout(scheduleRefresh, 150)
+      }
+      window.addEventListener('resize', onResize)
+
+      let lastClass = document.documentElement.className
+      const mo = new MutationObserver(() => {
+        const now = document.documentElement.className
+        if (now !== lastClass) {
+          lastClass = now
+          scheduleRefresh()
+        }
+      })
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+
+      return () => {
+        // revert do matchMedia: tween + ScrollTrigger revertem pelo contexto
+        window.removeEventListener('resize', onResize)
+        clearTimeout(timer)
+        cancelAnimationFrame(raf)
+        mo.disconnect()
+        section.classList.remove('is-scrub')
+        delete section.dataset.pinStart
+        delete section.dataset.pinEnd
+        delete section.dataset.pinActive
+      }
+    },
+  )
 }

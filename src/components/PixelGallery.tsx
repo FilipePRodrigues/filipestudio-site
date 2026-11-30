@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react'
+
 import { PIXEL_ARTS } from '../data/content.ts'
 
 type PixelArt = (typeof PIXEL_ARTS)[number]
@@ -55,6 +57,51 @@ export function PixelGallery({ header, arts }: PixelGalleryProps = {}) {
 
   const resolvedArts: readonly PixelArt[] = arts ?? PIXEL_ARTS
 
+  const railRef = useRef<HTMLDivElement>(null)
+
+  /**
+   * FS-021 — indicador de progresso `NN / 12` + barra.
+   *
+   * Um único listener de `scroll` no trilho (passive + throttle de rAF) serve os
+   * TRÊS modos (nativo, scrub e reduced-motion): no scrub é o próprio GSAP quem
+   * escreve `scrollLeft`, então o mesmo caminho vale. Leitura uma vez no mount
+   * (o browser pode restaurar rolagem antes do React montar).
+   *
+   * Contrato de dados lido aqui (escrito por `motion.ts`):
+   *   - `data-pin-start` / `data-pin-end` — início/fim do pin, em scrollY;
+   *   - `data-pin-active` — '1' enquanto o pin está ativo;
+   *   - classe `is-scrub` em `section#pixel-world` — modo pin ativo.
+   */
+  useEffect(() => {
+    const rail = railRef.current
+    if (!rail) return
+    const host = rail.closest<HTMLElement>('#pixel-world') ?? rail
+    const num = host.querySelector<HTMLElement>('[data-progress-num]')
+    const fill = host.querySelector<HTMLElement>('[data-progress-fill]')
+    if (!num || !fill) return
+
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const distance = Math.max(0, rail.scrollWidth - rail.clientWidth)
+      const p = distance > 0 ? Math.min(1, Math.max(0, rail.scrollLeft / distance)) : 0
+      // NN = clamp(1 + round(p × 11), 1, 12) — monótono 01 → 12 nos dois extremos
+      const nn = Math.min(12, Math.max(1, 1 + Math.round(p * 11)))
+      num.textContent = String(nn).padStart(2, '0')
+      fill.style.transform = `scaleX(${p})`
+    }
+    const schedule = () => {
+      if (raf) return
+      raf = requestAnimationFrame(update)
+    }
+    rail.addEventListener('scroll', schedule, { passive: true })
+    update()
+    return () => {
+      rail.removeEventListener('scroll', schedule)
+      if (raf) cancelAnimationFrame(raf)
+    }
+  }, [resolvedArts])
+
   return (
     <section id="pixel-world" className="prancha" aria-label="Artes pixel do Filipe">
       <header className="prancha__head">
@@ -67,8 +114,11 @@ export function PixelGallery({ header, arts }: PixelGalleryProps = {}) {
       </header>
 
       {/* FS-020 opção A — faixa horizontal: região rolável focável (WCAG 2.1.1)
-          + drag de mouse (~15 linhas). As 12 figure/figcaption ficam idênticas. */}
+          + drag de mouse (~15 linhas). As 12 figure/figcaption ficam idênticas.
+          FS-021 — no modo scrub (pin desktop) o scroll da página é o ÚNICO
+          driver: `is-scrub` desliga o drag e redireciona o teclado para a página. */}
       <div
+        ref={railRef}
         className="prancha__grid prancha__grid--rail"
         role="region"
         tabIndex={0}
@@ -76,6 +126,12 @@ export function PixelGallery({ header, arts }: PixelGalleryProps = {}) {
         onPointerDown={(e) => {
           if (e.pointerType !== 'mouse') return
           const el = e.currentTarget
+          // FS-021 (ajuste sobre a spec): NENHUM handler de drag durante o pin.
+          // O movimento é puramente automático pela rolagem — o scroll é o único
+          // driver. Fora do pin (mobile/reduced-motion) o drag do FS-020 permanece.
+          // `is-scrub` mora na SECTION (motion.ts), não no trilho.
+          const host = el.closest<HTMLElement>('#pixel-world') ?? el
+          if (host.classList.contains('is-scrub')) return
           const x = e.clientX
           const left = el.scrollLeft
           el.classList.add('is-dragging')
@@ -102,6 +158,29 @@ export function PixelGallery({ header, arts }: PixelGalleryProps = {}) {
           const frames = el.querySelectorAll('figure')
           const pitch =
             frames.length > 1 ? frames[1].offsetLeft - frames[0].offsetLeft : el.clientWidth
+          // `is-scrub` mora na SECTION (motion.ts) — contrato lido aqui.
+          const host = el.closest<HTMLElement>('#pixel-world') ?? el
+
+          // ── FS-021 · modo scrub (pin desktop): as teclas rolam a PÁGINA, que
+          // driveia o trilho (scrollLeft é só SAÍDA). Como end == distância total
+          // do trilho, 1 px de rolagem = 1 px de trilho → 1 tecla = 1 pitch exato.
+          if (host.classList.contains('is-scrub')) {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+              e.preventDefault()
+              window.scrollBy({ top: e.key === 'ArrowRight' ? pitch : -pitch, behavior: 'instant' })
+            } else if (e.key === 'Home') {
+              e.preventDefault()
+              const y = Number(host.dataset.pinStart ?? el.dataset.pinStart)
+              if (Number.isFinite(y)) window.scrollTo({ top: y, behavior: 'instant' })
+            } else if (e.key === 'End') {
+              e.preventDefault()
+              const y = Number(host.dataset.pinEnd ?? el.dataset.pinEnd)
+              if (Number.isFinite(y)) window.scrollTo({ top: y, behavior: 'instant' })
+            }
+            return
+          }
+
+          // ── modo nativo (mobile / reduced-motion / <1024): idêntico ao FS-020.
           const max = el.scrollWidth - el.clientWidth
           const jump = (delta: number) => {
             e.preventDefault()
@@ -136,7 +215,24 @@ export function PixelGallery({ header, arts }: PixelGalleryProps = {}) {
         ))}
       </div>
 
-      <p className="micro prancha__hint">{'// arraste · 12 figuras'}</p>
+      {/* FS-021 — rodapé da prancha: hint por modo + indicador de progresso.
+          O indicador é `aria-hidden`: feedback denso (~60×/s durante o scrub);
+          a acessibilidade do bloco segue no trilho (role/tabindex/aria-label). */}
+      <div className="prancha__foot">
+        <p className="micro prancha__hint">
+          <span className="prancha__hint__native">{'// arraste · 12 figuras'}</span>
+          <span className="prancha__hint__scrub">{'// role · 12 figuras'}</span>
+        </p>
+        <div className="prancha__progress" aria-hidden="true">
+          <span className="prancha__progress__num" data-progress-num>
+            01
+          </span>
+          <span className="prancha__progress__total">/ 12</span>
+          <span className="prancha__progress__track">
+            <span className="prancha__progress__fill" data-progress-fill />
+          </span>
+        </div>
+      </div>
     </section>
   )
 }

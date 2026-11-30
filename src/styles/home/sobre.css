@@ -368,3 +368,29 @@
     transform: none;
   }
 }
+
+/* ── FS-021 · rodapé da prancha: hint por modo + indicador de progresso ── */
+.prancha__foot { display: flex; align-items: center; justify-content: space-between;
+                 gap: 1rem 1.5rem; flex-wrap: wrap; margin-top: .5rem; }
+.prancha__hint { color: var(--fg-com); letter-spacing: .06em; }
+.prancha__hint::before { content: '▮ '; color: var(--accent-neon); }
+.prancha__hint__scrub { display: none; }
+.prancha.is-scrub .prancha__hint__native { display: none; }
+.prancha.is-scrub .prancha__hint__scrub  { display: inline; }
+
+.prancha__progress { display: flex; align-items: center; gap: .6rem;
+                     font-family: var(--font-mono); font-size: .75rem;
+                     letter-spacing: .08em; color: var(--fg-com); }
+.prancha__progress__num { color: var(--accent-neon); font-weight: 500;
+                         font-variant-numeric: tabular-nums; }
+.prancha__progress__track { position: relative; display: block;
+                           width: clamp(120px, 18vw, 260px); height: 3px;
+                           background: var(--border); overflow: hidden; }
+.prancha__progress__fill { position: absolute; inset: 0; background: var(--grad-marca);
+                          transform: scaleX(0); transform-origin: left center; }
+
+/* ── FS-021 · modo scrub (desktop ≥1024 com movimento permitido) ──
+   Durante o scrub o trilho não rola internamente: scrollLeft é só SAÍDA. */
+.prancha.is-scrub .prancha__grid--rail { overflow-x: hidden;
+                                        scroll-snap-type: none;
+                                        scroll-behavior: auto; }
