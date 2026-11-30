@@ -287,6 +287,75 @@
   }
 }
 
+/* ============================================================
+   FS-020 · OPÇÃO A (aprovada 2026-11-28) — FAIXA HORIZONTAL
+   12 figuras em 1 linha: overflow-x + scroll-snap + drag de mouse.
+   A regra-base .prancha__grid NÃO é apagada (as demais seções
+   seguem iguais); este bloco vem depois dos media queries
+   mobile para vencer gap/grid-template-columns por cascade.
+   ============================================================ */
+.prancha__grid--rail {
+  display: flex;
+  gap: 24px;
+  margin-top: calc(3rem - 6px);
+  padding: 6px 0 10px; /* folga p/ sombra 6px + lift 4px (evita clip do overflow) */
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  cursor: grab;
+}
+
+.prancha__grid--rail::-webkit-scrollbar {
+  display: none;
+}
+
+.prancha__grid--rail.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+  user-select: none;
+}
+
+/* o drag de mouse precisa vencer a arrancada nativa de arrastar <img> */
+.prancha__grid--rail .prancha__frame {
+  flex: 0 0 clamp(180px, 15vw, 220px);
+  scroll-snap-align: start;
+}
+
+.prancha__grid--rail .prancha__frame img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.prancha__hint {
+  margin-top: 0.5rem;
+  color: var(--fg-com);
+  letter-spacing: 0.06em;
+}
+
+.prancha__hint::before {
+  content: '▮ ';
+  color: var(--accent-neon);
+}
+
+/* suavidade só para quem aceita movimento (snap/drag não são animação) */
+@media (prefers-reduced-motion: no-preference) {
+  .prancha__grid--rail {
+    scroll-behavior: smooth;
+  }
+}
+
+/* mobile: 1+1/3 figuras visíveis (peek = affordance de swipe nativo) */
+@media (max-width: 640px) {
+  .prancha__grid--rail .prancha__frame {
+    flex-basis: 64vw;
+  }
+}
+
 /* ── degradação de movimento (exceção autorizada — ver cabeçalho):
    o lift do hover da prancha é a única peça com movimento deste lote
    (o reveal é GSAP e já tem guarda prefersReducedMotion) ── */

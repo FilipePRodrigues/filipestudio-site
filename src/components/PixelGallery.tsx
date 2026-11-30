@@ -66,7 +66,59 @@ export function PixelGallery({ header, arts }: PixelGalleryProps = {}) {
         <p className="micro prancha__count">// 12 figuras · catálogo pessoal</p>
       </header>
 
-      <div className="prancha__grid">
+      {/* FS-020 opção A — faixa horizontal: região rolável focável (WCAG 2.1.1)
+          + drag de mouse (~15 linhas). As 12 figure/figcaption ficam idênticas. */}
+      <div
+        className="prancha__grid prancha__grid--rail"
+        role="region"
+        tabIndex={0}
+        aria-label="Galeria horizontal com 12 figuras — role para navegar ou arraste com o mouse"
+        onPointerDown={(e) => {
+          if (e.pointerType !== 'mouse') return
+          const el = e.currentTarget
+          const x = e.clientX
+          const left = el.scrollLeft
+          el.classList.add('is-dragging')
+          const move = (ev: PointerEvent) => {
+            el.scrollLeft = left - (ev.clientX - x)
+          }
+          const up = () => {
+            el.classList.remove('is-dragging')
+            window.removeEventListener('pointermove', move)
+            window.removeEventListener('pointerup', up)
+            window.removeEventListener('pointercancel', up)
+          }
+          window.addEventListener('pointermove', move)
+          window.addEventListener('pointerup', up)
+          window.addEventListener('pointercancel', up)
+        }}
+        onKeyDown={(e) => {
+          // Teclado no trilho: o passo nativo das setas (40px) é devolvido pelo
+          // scroll-snap mandatory ao mesmo snap point — o trilho não andava.
+          // Salto exato de 1 pitch (largura do frame + gap), sempre sobre um
+          // snap point, e SEM animação: com scroll-behavior smooth as teclas
+          // repetidas/Home/End se sobrepunham e não acumulavam (medido).
+          const el = e.currentTarget
+          const frames = el.querySelectorAll('figure')
+          const pitch =
+            frames.length > 1 ? frames[1].offsetLeft - frames[0].offsetLeft : el.clientWidth
+          const max = el.scrollWidth - el.clientWidth
+          const jump = (delta: number) => {
+            e.preventDefault()
+            const base = Math.round(el.scrollLeft / pitch) * pitch
+            el.scrollTo({ left: Math.min(max, Math.max(0, base + delta)), behavior: 'instant' })
+          }
+          if (e.key === 'ArrowRight') jump(pitch)
+          else if (e.key === 'ArrowLeft') jump(-pitch)
+          else if (e.key === 'Home') {
+            e.preventDefault()
+            el.scrollTo({ left: 0, behavior: 'instant' })
+          } else if (e.key === 'End') {
+            e.preventDefault()
+            el.scrollTo({ left: max, behavior: 'instant' })
+          }
+        }}
+      >
         {resolvedArts.map((art, index) => (
           <figure key={art.id} className="prancha__frame" data-image-reveal>
             <img
@@ -83,6 +135,8 @@ export function PixelGallery({ header, arts }: PixelGalleryProps = {}) {
           </figure>
         ))}
       </div>
+
+      <p className="micro prancha__hint">{'// arraste · 12 figuras'}</p>
     </section>
   )
 }
