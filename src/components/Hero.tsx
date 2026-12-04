@@ -98,7 +98,22 @@ export function Hero({
               <div className="hero-stage__glow" aria-hidden="true" />
               <div className="hero-stage__scene">
                 <HeroLogo />
-                <div className="hero-stage__cube" aria-hidden="true" />
+                {/* FS-022 · opção B aprovada (2026-12-02): painel flutuante em
+                    3 camadas com Z real — spec fase-22 §6. Decorativo
+                    (aria-hidden), sem contrato de DOM. Substitui o diamante
+                    pixelado (.hero-stage__cube) — 0 JS novo: o tilt consome
+                    --mx/--my que o useMouseParallax já escreve na raiz. */}
+                <div className="hero-stage__obj hero-stage__obj--b" aria-hidden="true">
+                  <span className="hero-stage__obj-shadow" style={{ bottom: '-16%', width: '96%' }} />
+                  <div className="hero-obj-b__tilt">
+                    <div className="hero-obj-b__layer hero-obj-b__layer--back" />
+                    <div className="hero-obj-b__layer hero-obj-b__layer--mid" />
+                    <div className="hero-obj-b__layer hero-obj-b__layer--front">
+                      <span className="hero-obj-b__code">&lt;/&gt;</span>
+                      <span className="hero-obj-b__label">// deploy</span>
+                    </div>
+                  </div>
+                </div>
                 <figure className="hero-stage__fig">
                   <div className="hero-stage__frame">
                     <img
