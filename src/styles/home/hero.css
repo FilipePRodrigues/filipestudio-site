@@ -300,21 +300,141 @@
   filter: url(#logoDistort) drop-shadow(0 8px 20px rgba(0, 0, 0, 0.35));
 }
 
-/* diamante decorativo em pixels (pixel-art do estúdio) */
-.hero-stage__cube {
+/* ── FS-022 · OPÇÃO B aprovada (2026-12-02) — painel flutuante em 3 camadas
+   spec fase-22 §6 (substitui o diamante pixelado .hero-stage__cube).
+   Raiz comum + sombra (§5.3) e bloco B (§6.3). 0 JS novo: rotateX/rotateY
+   consomem --mx/--my que o useMouseParallax JÁ escreve na raiz; a rolagem do
+   useScrollFX + o scrub do setupParallaxDepth(data-parallax=65) viram
+   paralaxe automática entre as camadas em Z.
+   REGRA §4 (chain 3D): NENHUM filter / opacity<1 / overflow / backdrop-filter
+   / clip-path neste subtree — quebraria transform-style:preserve-3d da cena.
+   Profundidade sóbria via box-shadow (permitido, §2.4). */
+.hero-stage__obj {
   position: absolute;
-  top: 42%;
-  left: 8%;
-  width: clamp(64px, 9vw, 96px);
-  aspect-ratio: 1;
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.92), rgba(59, 130, 246, 0.88) 55%, rgba(34, 211, 238, 0.82));
-  clip-path: polygon(
-    37.5% 0, 62.5% 0, 62.5% 12.5%, 75% 12.5%, 75% 25%, 87.5% 25%, 87.5% 37.5%, 100% 37.5%,
-    100% 62.5%, 87.5% 62.5%, 87.5% 75%, 75% 75%, 75% 87.5%, 62.5% 87.5%, 62.5% 100%, 37.5% 100%,
-    37.5% 87.5%, 25% 87.5%, 25% 75%, 12.5% 75%, 12.5% 62.5%, 0 62.5%, 0 37.5%, 12.5% 37.5%,
-    12.5% 25%, 25% 25%, 25% 12.5%, 37.5% 12.5%
-  );
-  filter: drop-shadow(0 10px 22px rgba(124, 58, 237, 0.28));
+  /* SPEC §5.3 trazia top:42% (herança do diamante). Medido no build real
+     (fs-022/gap-probe.json): com 42% o lift de hover de 6px + a projeção da
+     frontal (perspective 640px) faziam a camada frontal invadir 1,5–2,6px o
+     disco do monograma em 1440 — colisão no estado hover. +2% = folga ≥9px
+     em TODOS os estados/larguras; nenhuma outra medida do §6 muda. */
+  top: 44%;
+  left: 7%;
+  pointer-events: auto;
+  cursor: default;
+  transform-style: preserve-3d;
+  /* perspectiva PRÓPRIA (640px, §3.2): leitura de volume sem depender de onde
+     o overflow:hidden do palco corta a cadeia preserve-3d */
+  perspective: 640px;
+  perspective-origin: 50% 45%;
+  transition: translate 0.45s cubic-bezier(0.22, 0.7, 0.28, 1);
+}
+
+/* sombra de contato — folha, sem filtro (o radial-gradient já desfoca) */
+.hero-stage__obj-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -10%;
+  width: 80%;
+  height: 18%;
+  transform: translateX(-50%) translateZ(-8px);
+  background: radial-gradient(closest-side, rgba(7, 7, 20, 0.62), rgba(7, 7, 20, 0) 74%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+html.light .hero-stage__obj-shadow {
+  background: radial-gradient(closest-side, rgba(27, 21, 80, 0.34), rgba(27, 21, 80, 0) 74%);
+}
+
+/* ── B · painel em 3 planos: Z real −34 / −15 / +18 px ─────────────────── */
+.hero-stage__obj--b {
+  width: clamp(114px, 12.5vw, 140px);
+  aspect-ratio: 140 / 97;
+}
+
+.hero-stage__obj--b:hover {
+  translate: 0 -6px;
+}
+
+.hero-obj-b__tilt {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  --sp: 1;
+  /* --mx/--my já chegam amortecidos (lerp 0,08 no useMouseParallax):
+     transição aqui SÓ DUPLICARIA a latência — por isso transition: none */
+  transform: rotateX(calc(var(--my, 0) * -8deg)) rotateY(calc(var(--mx, 0) * 10deg));
+}
+
+/* hover separa as camadas 55% (--sp 1 → 1,55) */
+.hero-stage__obj--b:hover .hero-obj-b__tilt {
+  --sp: 1.55;
+}
+
+.hero-obj-b__layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  transform: translateZ(calc(var(--z, 0px) * var(--sp)));
+  /* só o hover mexe aqui: a paralaxe diferencial usa a propriedade `translate`
+     (sem transition) e a expansão usa `transform` (com transition) — propriedades
+     separadas p/ o rAF contínuo não brigar com a transição */
+  transition: transform 0.5s cubic-bezier(0.22, 0.7, 0.28, 1);
+}
+
+/* camada 1 — traseira: placa --surface-deep com sombra extrudada */
+.hero-obj-b__layer--back {
+  --z: -34px;
+  translate: calc(var(--mx, 0) * -8px) calc(var(--my, 0) * -6px);
+  background: var(--surface-deep);
+  border: 2px solid var(--border);
+  box-shadow: var(--shadow-extrude);
+}
+
+/* camada 2 — intermediária: chapa de assinatura grad-marca */
+.hero-obj-b__layer--mid {
+  --z: -15px;
+  translate: calc(var(--mx, 0) * -3.5px) calc(var(--my, 0) * -2.5px);
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.62), rgba(59, 130, 246, 0.42));
+  border: 1px solid rgba(238, 240, 255, 0.22);
+}
+
+/* camada 3 — frente: cartão translúcido + glifo </> (decorativo) */
+.hero-obj-b__layer--front {
+  --z: 18px;
+  translate: calc(var(--mx, 0) * 6px) calc(var(--my, 0) * 4.5px);
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  border: 2px solid var(--border-strong);
+  box-shadow: var(--shadow-extrude);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 9px 11px 8px;
+}
+
+/* glifo </> com fill grad-marca (background-clip:text, mesmo kit do H1) */
+.hero-obj-b__code {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(19px, 2.3vw, 27px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  background-image: var(--grad-marca);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* pílula mono decorativa (aria-hidden junto com o objeto) */
+.hero-obj-b__label {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  color: var(--fg-com);
+  align-self: flex-start;
+  padding: 0.12rem 0.38rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
 }
 
 /* prancha da pixel art — fig. 01 · codando (moldura = 1× shadow-pixel/seção) */
@@ -447,6 +567,36 @@
     background-image: var(--grad-marca);
     background-size: 100% 100%;
     background-position: left center;
+  }
+
+  /* ── FS-022 · opção B — reduced-motion / touch (spec fase-22 §6.5) ──────
+     Pose 3D estática (continua lendo como 3D), sem transição e sem
+     separação das camadas. Em touch --mx/--my NUNCA existe (o
+     useMouseParallax exige pointer:fine) → camadas estáticas por
+     construção; o media só garante a pose e mata o transition.
+     Bloco no FIM do arquivo + media existente: a contagem invariant de
+     blocos reduced-motion do repositório não muda. */
+  .hero-stage__obj {
+    transition: none;
+    translate: none;
+    cursor: default;
+  }
+
+  .hero-stage__obj--b:hover {
+    translate: none;
+  }
+
+  .hero-obj-b__tilt {
+    transform: rotateX(-6deg) rotateY(9deg); /* pose 3D estática */
+  }
+
+  .hero-stage__obj--b:hover .hero-obj-b__tilt {
+    transform: rotateX(-6deg) rotateY(9deg);
+    --sp: 1;
+  }
+
+  .hero-obj-b__layer {
+    transition: none;
   }
 }
 
