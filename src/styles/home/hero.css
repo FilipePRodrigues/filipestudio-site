@@ -246,44 +246,41 @@
   position: relative;
   width: 100%;
   min-height: 520px;
-  overflow: hidden;
-  border: 2px solid var(--border-strong);
+  /* FS-023 · a moldura virou painel 3D: borda, fundo, grade, sombra e
+     overflow saíram daqui e passaram a ser a CAMADA TRASEIRA
+     (.hero-stage__pl--back) — o card inteiro é o painel. A caixa de layout
+     continua definindo o tamanho EXATO do card de main (borda 2px + inset
+     1.75/1.5rem da cena = offsets da face frontal, ver §FS-023 abaixo).
+     overflow: visible é obrigatório — o card inclinado projetaria cantos
+     para fora e a moldura antiga os cortaria.
+     transform-style: flat corta a cadeia 3D AQUI (o que o overflow:hidden de
+     main fazia de passagem): a rolagem/giro da cena continua projetado pelo
+     perspective:1400px da própria moldura, e a cena mantém preserve-3d — só
+     a composição 3D aninhada (cena + painel com perspective própria) deixa de
+     chegar até a moldura. Sem isso o Chrome erra o hit-test do subtree
+     (medido: elementFromPoint devolvia .hero-stage sobre o monograma e o
+     [data-image-zoom] parava de disparar). */
   border-radius: 12px;
-  background-color: var(--surface-pixel);
-  /* grade de pixels sutil (textura do palco) */
-  background-image: linear-gradient(color-mix(in srgb, var(--fg) 5%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--fg) 5%, transparent) 1px, transparent 1px);
-  background-size: 36px 36px;
-  box-shadow: var(--shadow-extrude-lg); /* profundidade sóbria permitida (fase-2 §2.2) */
-}
-
-/* véu interno discreto — sem glow pesado */
-.hero-stage__glow {
-  position: absolute;
-  inset: auto -20% -35% -20%;
-  height: 75%;
-  background: radial-gradient(
-    50% 60% at 50% 100%,
-    rgba(124, 58, 237, 0.22),
-    rgba(34, 211, 238, 0.08) 55%,
-    transparent 75%
-  );
-  pointer-events: none;
+  transform-style: flat;
 }
 
 /* cena — camada do diorama (parallax de mouse + reação à rolagem via
-   useScrollFX/.hero-stage__scene, contrato §3.1) */
+   useScrollFX/.hero-stage__scene, contrato §3.1).
+   FS-023: inset zerado — a cena passa a ser a CAIXA DO CARD e o painel
+   3D ocupa o palco inteiro; os offsets do conteúdo moram na face frontal. */
 #topo .hero-stage__scene {
   position: absolute;
-  inset: 1.75rem 1.5rem 1.5rem 1.75rem;
+  inset: 0;
   padding: 0;
 }
 
-/* monograma (disco) — canto superior esquerdo */
+/* monograma (disco) — canto superior esquerdo da face frontal.
+   FS-023: 8px = (2px de borda + 1.75rem de inset da cena em main) − 22px de
+   inset da face → a caixa de conteúdo fica BYTE a BYTE igual à de main. */
 #topo .hero-logo {
   position: absolute;
-  top: 0;
-  left: 0;
+  top: 8px;
+  left: 8px;
   width: clamp(120px, 17vw, 180px);
   cursor: pointer;
 }
@@ -300,122 +297,124 @@
   filter: url(#logoDistort) drop-shadow(0 8px 20px rgba(0, 0, 0, 0.35));
 }
 
-/* ── FS-022 · OPÇÃO B aprovada (2026-12-02) — painel flutuante em 3 camadas
-   spec fase-22 §6 (substitui o diamante pixelado .hero-stage__cube).
-   Raiz comum + sombra (§5.3) e bloco B (§6.3). 0 JS novo: rotateX/rotateY
-   consomem --mx/--my que o useMouseParallax JÁ escreve na raiz; a rolagem do
-   useScrollFX + o scrub do setupParallaxDepth(data-parallax=65) viram
-   paralaxe automática entre as camadas em Z.
+/* ── FS-023 · O CARD INTEIRO É O PAINEL 3D ─────────────────────────────────
+   Extensão da Opção B aprovada no FS-022 (spec fase-22 §6) para o CARD
+   INTEIRO do palco — pedido literal de 2026-12-04: "altere todo esse card
+   para um painel 3D com 3 camadas com Z real, inclinação com o mouse,
+   preserve-3d + sombra".
+
+   · TRASEIRA — placa do card: fundo + borda 2px + sombra extrudada (o que
+     morava em #topo .hero-stage antes);
+   · INTERMEDIÁRIA — chapa de assinatura grad-marca (inset 10px);
+   · FRONTAL — face translúcida (color-mix surface 90%) com o CONTEÚDO:
+     monograma, glow, assinatura </> e a pixel art com legenda.
+
+   Z real: −34 / −15 / +18 px (spec §6) escalado por --sp (1 → 1,55 no
+   hover). Inset da face = 22px: a projeção (perspective 1100px) encolhe a
+   traseira ~3% e alarga a frontal ~1,7%, então o anel precisa de folga para
+   não sumir; os offsets do conteúdo (8px/4px) devolvem exatamente a caixa
+   de main (2px de borda + inset 1.75/1.5rem − 22px da face).
+
+   0 JS novo: rotateX/rotateY consome --mx/--my que o useMouseParallax JÁ
+   escreve na raiz; a rolagem do useScrollFX gira a cena inteira, então card
+   + conteúdo giram juntos. Paralaxe diferencial na propriedade `translate`
+   (sem transition) × separação em Z na propriedade `transform` (com
+   transition) — separadas para o rAF contínuo não brigar com o hover.
+
    REGRA §4 (chain 3D): NENHUM filter / opacity<1 / overflow / backdrop-filter
-   / clip-path neste subtree — quebraria transform-style:preserve-3d da cena.
-   Profundidade sóbria via box-shadow (permitido, §2.4). */
-.hero-stage__obj {
-  position: absolute;
-  /* SPEC §5.3 trazia top:42% (herança do diamante). Medido no build real
-     (fs-022/gap-probe.json): com 42% o lift de hover de 6px + a projeção da
-     frontal (perspective 640px) faziam a camada frontal invadir 1,5–2,6px o
-     disco do monograma em 1440 — colisão no estado hover. +2% = folga ≥9px
-     em TODOS os estados/larguras; nenhuma outra medida do §6 muda. */
-  top: 44%;
-  left: 7%;
-  pointer-events: auto;
-  cursor: default;
-  transform-style: preserve-3d;
-  /* perspectiva PRÓPRIA (640px, §3.2): leitura de volume sem depender de onde
-     o overflow:hidden do palco corta a cadeia preserve-3d */
-  perspective: 640px;
-  perspective-origin: 50% 45%;
-  transition: translate 0.45s cubic-bezier(0.22, 0.7, 0.28, 1);
-}
-
-/* sombra de contato — folha, sem filtro (o radial-gradient já desfoca) */
-.hero-stage__obj-shadow {
-  position: absolute;
-  left: 50%;
-  bottom: -10%;
-  width: 80%;
-  height: 18%;
-  transform: translateX(-50%) translateZ(-8px);
-  background: radial-gradient(closest-side, rgba(7, 7, 20, 0.62), rgba(7, 7, 20, 0) 74%);
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-html.light .hero-stage__obj-shadow {
-  background: radial-gradient(closest-side, rgba(27, 21, 80, 0.34), rgba(27, 21, 80, 0) 74%);
-}
-
-/* ── B · painel em 3 planos: Z real −34 / −15 / +18 px ─────────────────── */
-.hero-stage__obj--b {
-  width: clamp(114px, 12.5vw, 140px);
-  aspect-ratio: 140 / 97;
-}
-
-.hero-stage__obj--b:hover {
-  translate: 0 -6px;
-}
-
-.hero-obj-b__tilt {
+   / clip-path / mask nos nós esqueletos (.hero-stage__scene → __panel →
+   __tilt → __pl×3). box-shadow é seguro (não agrupa). O filter do monograma
+   e o overflow da moldura da pixel art são FOLHAS dentro da face frontal —
+   idênticos a main e fora da cadeia. */
+.hero-stage__panel {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
+  /* perspectiva PRÓPRIA do card (spec §3.2): a leitura de volume do Z não
+     depende de onde a cadeia preserve-3d é cortada acima da cena */
+  perspective: 1100px;
+  perspective-origin: 50% 45%;
   --sp: 1;
-  /* --mx/--my já chegam amortecidos (lerp 0,08 no useMouseParallax):
-     transição aqui SÓ DUPLICARIA a latência — por isso transition: none */
-  transform: rotateX(calc(var(--my, 0) * -8deg)) rotateY(calc(var(--mx, 0) * 10deg));
 }
 
-/* hover separa as camadas 55% (--sp 1 → 1,55) */
-.hero-stage__obj--b:hover .hero-obj-b__tilt {
+/* hover sobre o card separa as camadas 55% */
+.hero-stage__panel:hover {
   --sp: 1.55;
 }
 
-.hero-obj-b__layer {
+/* inclinação com o mouse — --mx/--my já chegam amortecidos (lerp 0,08 no
+   useMouseParallax): transição aqui SÓ DUPLICARIA a latência */
+.hero-stage__tilt {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--my, 0) * -7deg)) rotateY(calc(var(--mx, 0) * 9deg));
+}
+
+.hero-stage__pl {
   position: absolute;
   inset: 0;
   border-radius: 12px;
-  transform: translateZ(calc(var(--z, 0px) * var(--sp)));
-  /* só o hover mexe aqui: a paralaxe diferencial usa a propriedade `translate`
-     (sem transition) e a expansão usa `transform` (com transition) — propriedades
-     separadas p/ o rAF contínuo não brigar com a transição */
+  transform: translateZ(calc(var(--z, 0px) * var(--sp, 1)));
+  /* só o hover mexe aqui (ver propriedades separadas no cabeçalho) */
   transition: transform 0.5s cubic-bezier(0.22, 0.7, 0.28, 1);
 }
 
-/* camada 1 — traseira: placa --surface-deep com sombra extrudada */
-.hero-obj-b__layer--back {
+/* camada 1 — traseira: a placa do card (fundo + borda + sombra do palco) */
+.hero-stage__pl--back {
   --z: -34px;
   translate: calc(var(--mx, 0) * -8px) calc(var(--my, 0) * -6px);
-  background: var(--surface-deep);
-  border: 2px solid var(--border);
-  box-shadow: var(--shadow-extrude);
+  background-color: var(--surface-pixel);
+  border: 2px solid var(--border-strong);
+  box-shadow: var(--shadow-extrude-lg); /* profundidade sóbria (fase-2 §2.2) */
 }
 
 /* camada 2 — intermediária: chapa de assinatura grad-marca */
-.hero-obj-b__layer--mid {
+.hero-stage__pl--mid {
   --z: -15px;
+  inset: 10px;
   translate: calc(var(--mx, 0) * -3.5px) calc(var(--my, 0) * -2.5px);
   background: linear-gradient(135deg, rgba(124, 58, 237, 0.62), rgba(59, 130, 246, 0.42));
-  border: 1px solid rgba(238, 240, 255, 0.22);
+  border: 1px solid color-mix(in srgb, var(--fg) 22%, transparent);
 }
 
-/* camada 3 — frente: cartão translúcido + glifo </> (decorativo) */
-.hero-obj-b__layer--front {
+/* camada 3 — frente: face translúcida COM O CONTEÚDO */
+.hero-stage__pl--front {
   --z: 18px;
+  inset: 22px;
   translate: calc(var(--mx, 0) * 6px) calc(var(--my, 0) * 4.5px);
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  background-color: color-mix(in srgb, var(--surface) 90%, transparent);
+  /* grade de pixels do palco (textura da face — o glow é o nó .hero-stage__glow) */
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--fg) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--fg) 5%, transparent) 1px, transparent 1px);
+  background-size: 36px 36px;
   border: 2px solid var(--border-strong);
-  box-shadow: var(--shadow-extrude);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 9px 11px 8px;
 }
 
-/* glifo </> com fill grad-marca (background-clip:text, mesmo kit do H1) */
-.hero-obj-b__code {
+/* glow da base — folha, sem filtro (o radial-gradient já desfoca) e sem
+   transbordo: inset:0 não escapa da face arredondada (cantos = transparent) */
+.hero-stage__glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(56% 48% at 50% 114%, rgba(124, 58, 237, 0.26), rgba(34, 211, 238, 0.09) 55%, transparent 78%);
+  pointer-events: none;
+}
+
+/* assinatura </> + pílula mono — decorativa, integrada à face frontal */
+.hero-stage__sig {
+  position: absolute;
+  top: 8px;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.hero-stage__sig-glyph {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(19px, 2.3vw, 27px);
+  font-size: clamp(17px, 2vw, 24px);
   line-height: 1;
   letter-spacing: -0.03em;
   background-image: var(--grad-marca);
@@ -425,13 +424,11 @@ html.light .hero-stage__obj-shadow {
   -webkit-text-fill-color: transparent;
 }
 
-/* pílula mono decorativa (aria-hidden junto com o objeto) */
-.hero-obj-b__label {
+.hero-stage__sig-pill {
   font-family: var(--font-mono);
   font-size: 0.56rem;
   letter-spacing: 0.08em;
   color: var(--fg-com);
-  align-self: flex-start;
   padding: 0.12rem 0.38rem;
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -440,8 +437,8 @@ html.light .hero-stage__obj-shadow {
 /* prancha da pixel art — fig. 01 · codando (moldura = 1× shadow-pixel/seção) */
 .hero-stage__fig {
   position: absolute;
-  right: 0;
-  bottom: 0;
+  right: 4px; /* FS-023: 24px de inset da cena − 22px da face = mesmo lugar de main */
+  bottom: 4px;
   width: clamp(150px, 21vw, 215px);
   margin: 0;
 }
@@ -569,34 +566,25 @@ html.light .hero-stage__obj-shadow {
     background-position: left center;
   }
 
-  /* ── FS-022 · opção B — reduced-motion / touch (spec fase-22 §6.5) ──────
-     Pose 3D estática (continua lendo como 3D), sem transição e sem
-     separação das camadas. Em touch --mx/--my NUNCA existe (o
-     useMouseParallax exige pointer:fine) → camadas estáticas por
-     construção; o media só garante a pose e mata o transition.
+  /* ── FS-023 · card painel 3D — reduced-motion / touch (spec fase-22 §6.5) ──
+     Pose 3D estática (continua lendo como 3D), sem transição, sem paralaxe e
+     sem separação das camadas. Em touch --mx/--my NUNCA existe (o
+     useMouseParallax exige pointer:fine) → camadas estáticas por construção;
+     o media só garante a pose e mata o transition.
      Bloco no FIM do arquivo + media existente: a contagem invariant de
      blocos reduced-motion do repositório não muda. */
-  .hero-stage__obj {
-    transition: none;
-    translate: none;
-    cursor: default;
-  }
-
-  .hero-stage__obj--b:hover {
-    translate: none;
-  }
-
-  .hero-obj-b__tilt {
-    transform: rotateX(-6deg) rotateY(9deg); /* pose 3D estática */
-  }
-
-  .hero-stage__obj--b:hover .hero-obj-b__tilt {
-    transform: rotateX(-6deg) rotateY(9deg);
+  .hero-stage__panel,
+  .hero-stage__panel:hover {
     --sp: 1;
   }
 
-  .hero-obj-b__layer {
+  .hero-stage__tilt {
+    transform: rotateX(-6deg) rotateY(9deg); /* pose 3D estática */
+  }
+
+  .hero-stage__pl {
     transition: none;
+    translate: none;
   }
 }
 
