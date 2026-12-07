@@ -95,39 +95,44 @@ export function Hero({
           {/* ── palco visual (5) ─────────────────────────────────────── */}
           <div className="hero__stagewrap" data-hero-part data-parallax="65">
             <div className="hero-stage">
-              <div className="hero-stage__glow" aria-hidden="true" />
               <div className="hero-stage__scene">
-                <HeroLogo />
-                {/* FS-022 · opção B aprovada (2026-12-02): painel flutuante em
-                    3 camadas com Z real — spec fase-22 §6. Decorativo
-                    (aria-hidden), sem contrato de DOM. Substitui o diamante
-                    pixelado (.hero-stage__cube) — 0 JS novo: o tilt consome
-                    --mx/--my que o useMouseParallax já escreve na raiz. */}
-                <div className="hero-stage__obj hero-stage__obj--b" aria-hidden="true">
-                  <span className="hero-stage__obj-shadow" style={{ bottom: '-16%', width: '96%' }} />
-                  <div className="hero-obj-b__tilt">
-                    <div className="hero-obj-b__layer hero-obj-b__layer--back" />
-                    <div className="hero-obj-b__layer hero-obj-b__layer--mid" />
-                    <div className="hero-obj-b__layer hero-obj-b__layer--front">
-                      <span className="hero-obj-b__code">&lt;/&gt;</span>
-                      <span className="hero-obj-b__label">// deploy</span>
+                {/* FS-023 · o CARD INTEIRO é o painel 3D (spec fase-22 §6
+                    aplicada ao palco inteiro — pedido 2026-12-04): 3 camadas
+                    com Z real (−34 / −15 / +18 px) dentro do preserve-3d da
+                    cena, inclinação rotateX/rotateY via --mx/--my (0 JS novo:
+                    o useMouseParallax já os escreve na raiz) e a rolagem do
+                    useScrollFX girando card + conteúdo juntos. Decorativo é
+                    aria-hidden; o conteúdo real monograma/pixel art fica na
+                    camada frontal translúcida. */}
+                <div className="hero-stage__panel">
+                  <div className="hero-stage__tilt">
+                    <div className="hero-stage__pl hero-stage__pl--back" aria-hidden="true" />
+                    <div className="hero-stage__pl hero-stage__pl--mid" aria-hidden="true" />
+                    <div className="hero-stage__pl hero-stage__pl--front">
+                      <div className="hero-stage__glow" aria-hidden="true" />
+                      <HeroLogo />
+                      {/* assinatura do FS-022 integrada à face frontal */}
+                      <div className="hero-stage__sig" aria-hidden="true">
+                        <span className="hero-stage__sig-glyph">&lt;/&gt;</span>
+                        <span className="hero-stage__sig-pill">// deploy</span>
+                      </div>
+                      <figure className="hero-stage__fig">
+                        <div className="hero-stage__frame">
+                          <img
+                            src={fig.src}
+                            alt={fig.alt}
+                            width={314}
+                            height={418}
+                            loading="eager"
+                            decoding="async"
+                            draggable={false}
+                          />
+                        </div>
+                        <figcaption className="fig">fig. 01 · codando</figcaption>
+                      </figure>
                     </div>
                   </div>
                 </div>
-                <figure className="hero-stage__fig">
-                  <div className="hero-stage__frame">
-                    <img
-                      src={fig.src}
-                      alt={fig.alt}
-                      width={314}
-                      height={418}
-                      loading="eager"
-                      decoding="async"
-                      draggable={false}
-                    />
-                  </div>
-                  <figcaption className="fig">fig. 01 · codando</figcaption>
-                </figure>
               </div>
             </div>
           </div>
