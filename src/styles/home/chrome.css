@@ -519,7 +519,9 @@ html:not(.dark) .footer-link:hover {
 }
 
 .chrome-lgpd a {
-  color: var(--accent-neon);
+  /* FS-024 · a11y: era --accent-neon = #0891b2 → 3.68:1 sobre #FFF (13px,
+     reprovado AA). --accent-neon-text é idêntico no dark e ≥4.5:1 no light. */
+  color: var(--accent-neon-text);
   text-decoration: underline;
   word-break: break-all;
 }
