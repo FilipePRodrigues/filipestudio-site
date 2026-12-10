@@ -17,7 +17,8 @@ import { FAQS } from '../data/content.ts'
  * (Enter/Espaço); painel `role="region"` + `hidden` quando fechado.
  *
  * Textos vindos de `FAQS` (src/data/content.ts — intocado): mesma fonte do
- * JSON-LD `FAQPage` (siteMeta.ts), garantindo sync palavra a palavra.
+ * JSON-LD `FAQPage` (bloco estático em index.html), garantindo sync palavra
+ * a palavra.
  *
  * Contratos preservados (docs/home-dom-contract.md §2):
  * - `section#faq` + `aria-labelledby="faq-title"`;
