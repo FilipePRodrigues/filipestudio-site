@@ -67,6 +67,17 @@
       rel="stylesheet"
     />
 
+    <!--
+      FS-026 · preload do recurso LCP.
+      Medições (evidence/fs-026-perf) identificaram monogram.svg como o
+      elemento LCP no mobile 375 — hoje ele só é descoberto quando o React
+      monta a árvore (~300 ms), porque mora dentro dos <img> de BrandIntro e
+      HeroLogo. Aqui a busca começa no parse do HTML. O <img> do HeroLogo já
+      carrega fetchPriority="high"; o preload herda prioridade alta.
+      Mesma origem (img-src 'self') → CSP intacta.
+    -->
+    <link rel="preload" as="image" href="/filipestudio-site/monogram.svg" fetchpriority="high" />
+
     <!-- JSON-LD: ProfessionalService -->
     <script type="application/ld+json">
       {
