@@ -9,7 +9,7 @@ Design moderno, performance e conversão — do primeiro clique ao fechamento.
 
 [![Live](https://img.shields.io/badge/Live-demo-04E4FC?style=for-the-badge&logo=googlechrome&logoColor=03071A)](https://filipeprodrigues.github.io/filipestudio-site/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=03071A)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=fff)](https://www.typescriptlang.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?style=for-the-badge&logo=typescript&logoColor=fff)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-8-7C34FC?style=for-the-badge&logo=vite&logoColor=fff)](https://vite.dev/)
 [![Tailwind](https://img.shields.io/badge/TailwindCSS-4-04E4FC?style=for-the-badge&logo=tailwindcss&logoColor=03071A)](https://tailwindcss.com/)
 
@@ -19,7 +19,7 @@ Design moderno, performance e conversão — do primeiro clique ao fechamento.
 
 ## ✨ Destaques
 
-- 🎨 Identidade visual **neon** (Violeta · Azul · Ciano · Laranja)
+- 🎨 Identidade visual **neon sobre noite** (Roxo Código · Azul Deploy · Ciano Neon)
 - 📱 100% responsivo, mobile-first
 - ⚡ Build enxuto com **Vite + React + TypeScript**
 - 🧭 Seções: hero, serviços, benefícios, processo, portfólio, planos, FAQ e contato
@@ -31,16 +31,18 @@ Design moderno, performance e conversão — do primeiro clique ao fechamento.
 
 ---
 
-## 🎨 Paleta
+## 🎨 Paleta (brand board · tokens em `src/index.css`)
 
-| Cor | Hex | Uso |
-| --- | --- | --- |
-| Violeta | `#7C34FC` | Acentos e gradientes |
-| Azul | `#2C84FC` | Links e destaques |
-| Ciano | `#04E4FC` | CTAs e highlights |
-| Laranja | `#FC843C` | Accents quentes |
-| Noite | `#03071A` | Fundo dark |
-| Névoa | `#EEF0FF` | Texto e superfícies |
+| Cor | Hex | Token | Uso |
+| --- | --- | --- | --- |
+| Roxo Código | `#7C3AED` | `--accent` | Destaque primário: links, barras, foco |
+| Azul Deploy | `#3B82F6` | `--accent-2` | Destaque secundário: hover, tags, ícones |
+| Ciano Neon | `#22D3EE` (dark) · `#0891B2` (light) | `--accent-neon` | Destaque de ação: CTA, dot ativo, foco |
+| Ciano texto AA | `#22D3EE` (dark) · `#0F6D87` (light) | `--accent-neon-text` | Texto pequeno ciano (≥4.5:1 nos dois temas) |
+| Roxo Claro | `#A78BFA` | `--roxo-claro` | Gradientes, hover de link |
+| Noite | `#0B0B1F` | `--bg` dark · `--fg` light | Fundo dark / texto light |
+| Névoa | `#EEF0FF` | `--fg` dark · `--bg` light | Texto dark / fundo light |
+| Índigo Profundo | `#1B1550` (dark) · `#E4E7FA` (light) | `--surface-deep` | Superfície elevada (Sobre, Processo) |
 
 <div align="center">
   <img src="public/favicon.svg" width="64" alt="FilipeStudio icon" />
@@ -52,8 +54,8 @@ Design moderno, performance e conversão — do primeiro clique ao fechamento.
 
 | Camada | Tecnologia |
 | --- | --- |
-| Interface | React 19 · TypeScript |
-| Estilo | Tailwind CSS 4 · Montserrat |
+| Interface | React 19 · TypeScript 6 |
+| Estilo | Tailwind CSS 4 · Space Grotesk · JetBrains Mono |
 | Build | Vite |
 | Deploy | GitHub Pages · GitHub Actions |
 
@@ -96,9 +98,9 @@ npm run build
 ```
 
 > **Playwright é gate manual fora do CI.** O workflow `deploy-pages.yml` roda
-> apenas `node --test` (`npm test`); a suíte Playwright não roda no CI — execute
-> `npx playwright test` local (com a porta 5173 livre) como gate antes de cada
-> lote e cite o resultado no resumo.
+> `npm run lint` + `npm test` (`node --test`); a suíte Playwright não roda no
+> CI — execute `npx playwright test` local (com a porta 5173 livre) como gate
+> antes de cada lote e cite o resultado no resumo.
 
 ---
 

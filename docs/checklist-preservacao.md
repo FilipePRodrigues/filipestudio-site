@@ -58,11 +58,14 @@ theme-color, google-site-verification) — VERIFICADO
 - `index.html`: 3 blocos `application/ld+json` (ProfessionalService,
   WebSite, FAQPage) preservados; `ProfessionalService` com
   `+55-31-99799-8171`, `Belo Horizonte/MG`, `priceRange "R$ 2.490+"`.
-- `src/lib/siteMeta.ts`: `buildProfessionalServiceJsonLd()` e
-  `buildFaqJsonLd()` (mapeia os 6 `FAQS` reais) — coerentes com `index.html`
-  (sem referência a fonte; arquivo **não precisou mudar** no rename).
+- `src/lib/siteMeta.ts`: exportava `buildProfessionalServiceJsonLd()` e
+  `buildFaqJsonLd()` (mapeia os 6 `FAQS` reais) — coerentes com `index.html`,
+  porém **não importadas por lugar nenhum** (grep em `src/`, `scripts/`,
+  `index.html`). Removidos como código morto em FS-024 (quick win 7); os 3
+  blocos JSON-LD seguem estáticos no `index.html`.
 - Sincronia garantida por `npm test`: `scripts/check-jsonld.test.mjs`
-  (FAQS × FAQPage + priceRange) — 10/10 verde.
+  (FAQS × FAQPage + priceRange; só lê `content.ts` × `index.html`, não
+  importava os builders) — 10/10 verde.
 - LIMITAÇÃO: unificação de fonte duplicada de JSON-LD (index.html × siteMeta)
   é melhoria fora do escopo (plano §6).
 

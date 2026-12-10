@@ -6,7 +6,10 @@ import { FAQS } from '../data/content.ts'
  * Kicker `// duvidas frequentes` + H2 bicolor "Antes de fechar," / "as respostas."
  * (padrão do kit: texto + `<br>` sob `.luxury-title` — o split do
  * `setupTitleMasks` exige texto puro por linha, nunca spans de linha) +
- * acordeão com os 6 `FAQS` reais (linha `?` mono + pergunta `<h3>`).
+ * acordeão com os 6 `FAQS` reais (linha `?` mono + pergunta). Texto da
+ * pergunta em `<span class="faq-q__text">` DENTRO do `<button>`; o `<h3>`
+ * envolve o botão (heading > button = padrão aceito — botão contendo
+ * heading é conteúdo inválido, quick win FS-024).
  *
  * Comportamento (contrato FS-011.4): 1 item aberto por vez — abrir fecha os
  * demais; clicar no item aberto fecha tudo (comportamento do protótipo).
@@ -14,7 +17,8 @@ import { FAQS } from '../data/content.ts'
  * (Enter/Espaço); painel `role="region"` + `hidden` quando fechado.
  *
  * Textos vindos de `FAQS` (src/data/content.ts — intocado): mesma fonte do
- * JSON-LD `FAQPage` (siteMeta.ts), garantindo sync palavra a palavra.
+ * JSON-LD `FAQPage` (bloco estático em index.html), garantindo sync palavra
+ * a palavra.
  *
  * Contratos preservados (docs/home-dom-contract.md §2):
  * - `section#faq` + `aria-labelledby="faq-title"`;
@@ -62,22 +66,31 @@ export function FAQ() {
               // Estado aberto é lido do atributo `hidden` do painel (a11y), não
               // de uma classe no item — ver faq.css `.faq-a:not([hidden])`.
               <div key={item.id} className="faq-item reveal">
-                <button
-                  type="button"
-                  className="faq-q"
-                  id={questionId}
-                  aria-expanded={isOpen}
-                  aria-controls={panelId}
-                  onClick={() => toggle(item.id)}
-                >
-                  <span className="qmark" aria-hidden="true">
-                    ?
-                  </span>
-                  <h3>{item.question}</h3>
-                  <span className="chev" aria-hidden="true">
-                    +
-                  </span>
-                </button>
+                {/* a11y FS-024: <h3> FORA do <button> — o heading envolve o
+                    botão (padrão WAI "heading > button"). O botão mantém
+                    id/aria-expanded/aria-controls intactos; a pergunta vira
+                    .faq-q__text com o mesmo bloco tipográfico do antigo
+                    <h3> interno (faq.css). Teste e2e lê h3 via
+                    .faq-item.querySelector('h3') — segue válido (cobertura
+                    equivalente, nenhum assert precisou mudar). */}
+                <h3 className="faq-q__h">
+                  <button
+                    type="button"
+                    className="faq-q"
+                    id={questionId}
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => toggle(item.id)}
+                  >
+                    <span className="qmark" aria-hidden="true">
+                      ?
+                    </span>
+                    <span className="faq-q__text">{item.question}</span>
+                    <span className="chev" aria-hidden="true">
+                      +
+                    </span>
+                  </button>
+                </h3>
                 <div
                   className="faq-a"
                   id={panelId}

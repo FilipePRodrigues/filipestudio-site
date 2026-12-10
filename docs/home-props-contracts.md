@@ -210,6 +210,21 @@ type ServicesProps = {
 - Conteúdo: `TECH_STACK` (`TechItem[]` do `content.ts`),
   `aria-label="Tecnologias e plataformas"`. Sem contrato de motion.
 
+### Estado interno (FS-011.7 — drift corrigido em FS-024)
+- Estado React interno `paused` (`useState(false)`), **sem props**: alterna a
+  classe `tech-strip--paused` na `<section class="tech-strip">` →
+  `animation-play-state: paused` no `.tech-track`
+  (`src/styles/home/servicos.css`).
+- Botão `.tech-pause` (filho direto da section, antes da `<ul class="tech-track">`):
+  `type="button"`, `aria-label` dinâmico
+  `Pausar animação da fita de tecnologias` ⇄ `Retomar animação da fita de
+  tecnologias`, ícone `❚❚`/`▶` em `<span aria-hidden="true">`.
+  `onClick` faz `setPaused(prev => !prev)`.
+- O botão fica oculto quando não há marquee (nada a pausar); a pausa em
+  `:hover`/`:focus-within` e as degradações reduced-motion/coarse-pointer
+  seguem intactas e independentes do estado `paused`.
+- Fita: 8 itens `TECH_STACK` + repetição `aria-hidden` só para o loop.
+
 ---
 
 ## Sobre (seção `#sobre`; abriga a prancha, Benefits e Metrics)

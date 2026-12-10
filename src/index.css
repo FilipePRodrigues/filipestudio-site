@@ -172,6 +172,10 @@
   --accent: #7c3aed; /* Roxo Código */
   --accent-2: #3b82f6; /* Azul Deploy */
   --accent-neon: #22d3ee; /* Ciano Neon */
+  /* FS-024 · a11y: ciano como TEXTO pequeno (13px) — no dark o valor é o
+     próprio --accent-neon (9.1–10.1:1 nos fundos dark); no light ele é
+     escurecido para ≥4.5:1 (ver bloco light abaixo). */
+  --accent-neon-text: #22d3ee;
   --roxo-claro: #a78bfa;
   /* bordas (névoa sobre noite) */
   --border: rgba(238, 240, 255, 0.1);
@@ -194,6 +198,12 @@ html:not(.dark) {
   --fg-mut: rgba(11, 11, 31, 0.62);
   --fg-com: rgba(11, 11, 31, 0.62);
   --accent-neon: #0891b2; /* ciano escurecido p/ contraste AA em fundo claro */
+  /* FS-024 · a11y (quick win 8): ciano TEXTO light — #0891b2 rende 3.00:1
+     sobre --surface-deep (#E4E7FA) e 3.68:1 sobre branco (reprovado em
+     .metric__label e .chrome-lgpd a). #0F6D87 mantém o matiz ciano e garante
+     ≥4.5:1: 4.81:1 (#E4E7FA) · 5.21:1 (#EEF0FF) · 5.90:1 (#FFF). Só texto
+     pequeno usa este token; bordas/hover/foco seguem com --accent-neon. */
+  --accent-neon-text: #0f6d87;
   --border: rgba(11, 11, 31, 0.12); /* noite */
   --border-strong: rgba(124, 58, 237, 0.35);
   /* FS-010.12 · paridade light: stop ciano do grad-marca escurecido para o
