@@ -112,7 +112,21 @@ html:not(.dark) .faq-q:hover {
   color: var(--accent-neon);
 }
 
-.faq-q h3 {
+/* a11y FS-024 (quick win 4): o <h3> saiu de DENTRO do <button> — heading
+   dentro de botão é conteúdo inválido — e agora ENVOLVE o botão (padrão WAI
+   "heading > button"). O wrapper é neutro (mesmo tamanho da linha do botão
+   para o qmark/chev não crescerem) e o bloco tipográfico da pergunta migrou
+   para .faq-q__text, com valores idênticos aos do antigo `.faq-q h3`
+   (font-size 1.25rem = 20px no root, 600, 1.3) — visual preservado. */
+.faq-q__h {
+  margin: 0;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+.faq-q__text {
   font-family: inherit;
   font-size: 1.25rem;
   font-weight: 600;
