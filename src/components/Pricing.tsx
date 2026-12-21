@@ -1,5 +1,4 @@
 import { PRICING } from '../data/content.ts'
-import { TiltCard } from './spell/TiltCard.tsx'
 
 export function Pricing() {
   return (
@@ -21,7 +20,7 @@ export function Pricing() {
 
         <div className="mt-16 grid gap-6 lg:grid-cols-2 reveal-stagger">
           {PRICING.map((tier) => (
-            <TiltCard key={tier.id} className="tilt-panel reveal">
+            <div key={tier.id} className="tilt-panel reveal">
               <article className={`pricing-card h-full ${tier.featured ? 'pricing-featured' : ''}`}>
                 {tier.featured ? (
                   <div className="absolute left-1/2 top-4 z-10 -translate-x-1/2">
@@ -75,7 +74,7 @@ export function Pricing() {
                   {tier.ctaLabel}
                 </a>
               </article>
-            </TiltCard>
+            </div>
           ))}
         </div>
       </div>

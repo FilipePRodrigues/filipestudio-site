@@ -1,5 +1,4 @@
 import { METRICS } from '../data/content.ts'
-import { TiltCard } from './spell/TiltCard.tsx'
 
 function metricAnim(value: string): { count?: string; suffix?: string } {
   if (value === '95+') return { count: '95', suffix: '+' }
@@ -16,11 +15,8 @@ export function Metrics() {
           {METRICS.map((metric) => {
             const anim = metricAnim(metric.value)
             return (
-              <TiltCard
+              <div
                 key={metric.id}
-                tiltLimit={10}
-                scale={1.05}
-                perspective={1200}
                 className="tilt-panel reveal"
               >
                 <div className="metric-card h-full">
@@ -39,7 +35,7 @@ export function Metrics() {
                     {metric.detail}
                   </p>
                 </div>
-              </TiltCard>
+              </div>
             )
           })}
         </div>

@@ -1,5 +1,4 @@
 import { PROCESS_STEPS } from '../data/content.ts'
-import { TiltCard } from './spell/TiltCard.tsx'
 
 export function Process() {
   return (
@@ -21,7 +20,7 @@ export function Process() {
         <ol className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 reveal-stagger">
           {PROCESS_STEPS.map((step) => (
             <li key={step.id} className="list-none">
-              <TiltCard className="tilt-panel reveal h-full" tiltLimit={8} scale={1.04}>
+              <div className="tilt-panel reveal h-full">
                 <div className="process-step h-full">
                   <div className="process-num">{step.step}</div>
                   <h3 className="mt-5 font-display text-xl font-semibold text-slate-900 dark:text-white">
@@ -29,7 +28,7 @@ export function Process() {
                   </h3>
                   <p className="mt-3 text-slate-600 dark:text-slate-300">{step.description}</p>
                 </div>
-              </TiltCard>
+              </div>
             </li>
           ))}
         </ol>

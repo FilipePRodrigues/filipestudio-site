@@ -1,28 +1,21 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { BrandIntro } from './components/BrandIntro.tsx'
 import { Benefits } from './components/Benefits.tsx'
 import { Contact } from './components/Contact.tsx'
-import { CursorFX } from './components/CursorFX.tsx'
 import { FAQ } from './components/FAQ.tsx'
 import { FloatingWhatsApp } from './components/FloatingWhatsApp.tsx'
 import { Footer } from './components/Footer.tsx'
 import { Hero } from './components/Hero.tsx'
 import { Metrics } from './components/Metrics.tsx'
 import { Navbar } from './components/Navbar.tsx'
-import { PixelBackground } from './components/PixelBackground.tsx'
-import { BrandIntro } from './components/BrandIntro.tsx'
-import { SiteAnimatedGradient } from './components/spell/AnimatedGradient.tsx'
 import { PixelGallery } from './components/PixelGallery.tsx'
 import { Portfolio } from './components/Portfolio.tsx'
 import { Pricing } from './components/Pricing.tsx'
 import { Process } from './components/Process.tsx'
-import { ScrollDepth } from './components/ScrollDepth.tsx'
-import { ScrollProgress } from './components/ScrollProgress.tsx'
 import { Services } from './components/Services.tsx'
 import { TechStrip } from './components/TechStrip.tsx'
 import { useMouseParallax } from './hooks/useMouseParallax.ts'
-import { useScrollFX } from './hooks/useScrollFX.ts'
 import { useScrollReveal } from './hooks/useScrollReveal.ts'
-import { useLuxuryMotion } from './hooks/useLuxuryMotion.ts'
 import { useTheme } from './hooks/useTheme.ts'
 import { getBlogPost, getBlogPosts } from './lib/blog.ts'
 import { setPageMeta } from './lib/seo.ts'
@@ -74,7 +67,7 @@ function Landing({ section }: { section: string }) {
     }
     const el = document.getElementById(section)
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      el.scrollIntoView({ behavior: 'auto', block: 'start' })
     }
   }, [section])
 
@@ -85,10 +78,10 @@ function Landing({ section }: { section: string }) {
       <Services />
       <Benefits />
       <Metrics />
-      <PixelGallery />
       <Process />
       <Portfolio />
       <Pricing />
+      <PixelGallery />
       <FAQ />
       <Contact />
     </main>
@@ -99,22 +92,8 @@ export default function App() {
   const { theme, toggleTheme } = useTheme()
   const route = useHashRoute()
 
-  // Reset reveal state when route changes so new elements animate in
-  useEffect(() => {
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        document.querySelectorAll<HTMLElement>('.reveal.is-visible').forEach((el) => {
-          el.classList.remove('is-visible')
-        })
-        // useScrollReveal with route dep will re-observe on next tick
-      })
-    })
-  }, [route.name])
-
   useScrollReveal(route.name)
-  useScrollFX(route.name)
   useMouseParallax(route.name)
-  useLuxuryMotion(route.name)
 
   // Update meta tags dynamically per route (SPA SEO)
   useEffect(() => {
@@ -154,13 +133,7 @@ export default function App() {
 
   return (
     <>
-      <SiteAnimatedGradient />
-      <PixelBackground variant="site" />
-      <ScrollDepth />
-      <ScrollProgress />
-      <CursorFX />
-      {route.name === 'home' ? <BrandIntro /> : null}
-
+      <BrandIntro />
       <a href="#conteudo" className="skip-link">
         Pular para o conteúdo principal
       </a>
@@ -190,6 +163,7 @@ export default function App() {
 
       <Footer />
       <FloatingWhatsApp />
+      <canvas className="pixel-trail" aria-hidden="true" />
     </>
   )
 }

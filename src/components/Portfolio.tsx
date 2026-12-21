@@ -1,5 +1,4 @@
 import { PORTFOLIO } from '../data/content.ts'
-import { TiltCard } from './spell/TiltCard.tsx'
 
 export function Portfolio() {
   return (
@@ -20,7 +19,7 @@ export function Portfolio() {
 
         <div className="mx-auto mt-14 grid max-w-5xl gap-6 sm:grid-cols-2">
           {PORTFOLIO.map((item) => (
-            <TiltCard key={item.id} className="tilt-panel reveal">
+            <div key={item.id} className="tilt-panel reveal">
               <a
                 href={item.href ?? '#contato'}
                 className="portfolio-card group block"
@@ -90,7 +89,7 @@ export function Portfolio() {
                   ) : null}
                 </div>
               </a>
-            </TiltCard>
+            </div>
           ))}
         </div>
       </div>

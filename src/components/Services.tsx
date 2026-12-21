@@ -1,6 +1,5 @@
 import { SERVICES } from '../data/content.ts'
 import { PixelIcon } from './PixelIcon.tsx'
-import { TiltCard } from './spell/TiltCard.tsx'
 
 export function Services() {
   return (
@@ -22,7 +21,7 @@ export function Services() {
 
         <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 reveal-stagger">
           {SERVICES.map((service) => (
-            <TiltCard key={service.id} className="tilt-panel reveal">
+            <div key={service.id} className="tilt-panel reveal">
               <article className="service-card h-full">
                 <div className="service-icon">
                   <PixelIcon name={service.icon} />
@@ -42,7 +41,7 @@ export function Services() {
                   ))}
                 </ul>
               </article>
-            </TiltCard>
+            </div>
           ))}
         </div>
       </div>

@@ -9,7 +9,7 @@ interface NavbarProps {
 }
 
 const ALL_LINKS = [
-  ...NAV_LINKS,
+  ...NAV_LINKS.filter(link => link.href !== '#beneficios' && link.href !== '#faq'),
   { href: '#/blog', label: 'Blog' },
 ]
 
@@ -97,7 +97,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
             {/* wrapper: `hidden` não vence o `inline-flex` do .btn-primary */}
             <span className="hidden sm:block">
               <a href="#contato" data-underline-sweep className="btn-primary nav-cta px-3 py-2.5 text-[10px] sm:px-4 sm:text-[11px]">
-                Orçamento
+                Orçamento ↗
               </a>
             </span>
             <button
