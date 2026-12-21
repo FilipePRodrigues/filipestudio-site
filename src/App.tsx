@@ -8,6 +8,7 @@ import { Footer } from './components/Footer.tsx'
 import { Hero } from './components/Hero.tsx'
 import { Metrics } from './components/Metrics.tsx'
 import { Navbar } from './components/Navbar.tsx'
+import { StudioStory } from './components/StudioStory.tsx'
 import { PixelGallery } from './components/PixelGallery.tsx'
 import { Portfolio } from './components/Portfolio.tsx'
 import { Pricing } from './components/Pricing.tsx'
@@ -81,6 +82,7 @@ function Landing({ section }: { section: string }) {
       <Process />
       <Portfolio />
       <Pricing />
+      <StudioStory scene="triatlo" />
       <PixelGallery />
       <FAQ />
       <Contact />
