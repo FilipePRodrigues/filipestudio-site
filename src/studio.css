@@ -20,7 +20,7 @@ html.dark {
   background: var(--paper);
 }
 body { color: var(--ink) }
-header { background: color-mix(in srgb,var(--paper) 86%,transparent); backdrop-filter: blur(20px) }
+.chrome-nav { background: color-mix(in srgb,var(--paper) 86%,transparent); backdrop-filter: blur(20px) }
 header .nav-shell, .dark header .nav-shell {
   margin: 0;
   padding: 20px 0;
@@ -307,3 +307,26 @@ body .reveal:is(.is-visible,:focus-within) { transform: none; opacity: 1 }
 @media (prefers-reduced-motion: reduce) {
   .brand-intro { display: none }
 }
+
+html {
+  --bg: var(--paper);
+  --surface-deep: var(--surface);
+  --surface-pixel: #080914;
+  --fg: var(--ink);
+  --fg-mut: var(--muted);
+  --fg-com: var(--muted);
+  --accent-neon: #08778d;
+  --accent-neon-text: var(--accent-neon);
+  --roxo-claro: var(--accent);
+  --border: var(--line);
+  --border-strong: var(--accent);
+  --grad-marca: var(--spectrum);
+  --grad-cta: linear-gradient(135deg,#7043ea,#3265d7);
+}
+html.dark { --accent-neon: #46deef }
+.chrome-bar { max-width: 1280px; margin: auto; padding-inline: clamp(1rem,3vw,2rem) }
+.chrome-nav .nav-link { padding-inline: .45rem }
+.chrome-nav .nav-cta { border-radius: 40px; color: var(--paper); background: var(--ink) }
+.chrome-nav .nav-burger { padding: 0 }
+main .faq, main .processo { padding-block: 5rem }
+main .sobre { background: var(--paper) }

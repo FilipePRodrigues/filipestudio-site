@@ -1,17 +1,15 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrandIntro } from './components/BrandIntro.tsx'
-import { Benefits } from './components/Benefits.tsx'
 import { Contact } from './components/Contact.tsx'
 import { FAQ } from './components/FAQ.tsx'
 import { FloatingWhatsApp } from './components/FloatingWhatsApp.tsx'
 import { Footer } from './components/Footer.tsx'
 import { Hero } from './components/Hero.tsx'
-import { Metrics } from './components/Metrics.tsx'
 import { Navbar } from './components/Navbar.tsx'
-import { PixelGallery } from './components/PixelGallery.tsx'
 import { Portfolio } from './components/Portfolio.tsx'
 import { Pricing } from './components/Pricing.tsx'
 import { Process } from './components/Process.tsx'
+import { Sobre } from './components/Sobre.tsx'
 import { Services } from './components/Services.tsx'
 import { TechStrip } from './components/TechStrip.tsx'
 import { useMouseParallax } from './hooks/useMouseParallax.ts'
@@ -76,12 +74,10 @@ function Landing({ section }: { section: string }) {
       <Hero />
       <TechStrip />
       <Services />
-      <Benefits />
-      <Metrics />
+      <Sobre />
       <Process />
       <Portfolio />
       <Pricing />
-      <PixelGallery />
       <FAQ />
       <Contact />
     </main>

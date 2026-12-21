@@ -24,7 +24,7 @@ export function PixelGallery() {
         </div>
       </div>
       <div className="art-track" ref={track}>
-        {PIXEL_ARTS.map(art => <img key={art.id} loading="lazy" src={art.src} alt={art.alt} />)}
+        {PIXEL_ARTS.map(art => <img width={512} height={512} key={art.id} loading="lazy" src={art.src} alt={art.alt} />)}
       </div>
     </section>
   )

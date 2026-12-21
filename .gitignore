@@ -58,3 +58,7 @@ FilipeStudio_Logo_Pack*
 FP_Tech_Icones_SVG_PNG*
 FP_Tech_Itens_Icones_E_Logos*
 
+
+# Playwright artifacts (FS-024 · quick win higiene de gate)
+playwright-report/
+test-results/
