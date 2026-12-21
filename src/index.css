@@ -1,9 +1,4 @@
 @import "tailwindcss";
-@import "./styles/home/chrome.css";
-@import "./styles/home/portfolio.css";
-@import "./styles/home/processo.css";
-@import "./styles/home/sobre.css";
-@import "./styles/home/faq.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -2718,33 +2713,4 @@ html:not(.dark) .flight::after {
   #topo {
     overflow-x: hidden;
   }
-}
-
-.kicker {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: 0.08em;
-  color: var(--fg-com);
-}
-.micro {
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  font-weight: 400;
-  line-height: 1.5;
-  color: var(--fg-com);
-}
-.status-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1.5rem;
-  padding: 0.75rem 0;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  color: var(--fg-com);
 }
