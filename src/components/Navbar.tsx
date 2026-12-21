@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BRAND, NAV_LINKS } from '../data/content.ts'
 import { assetUrl } from '../lib/asset.ts'
 import { ThemeToggle } from './ThemeToggle.tsx'
@@ -14,6 +14,8 @@ const ALL_LINKS = [
 ]
 
 export function Navbar({ theme, onToggleTheme }: NavbarProps) {
+  const burger = useRef<HTMLButtonElement>(null)
+  const menu = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [active, setActive] = useState<string>('')
@@ -45,9 +47,31 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
   }, [])
 
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : ''
+    if (!open) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    menu.current?.querySelector('a')?.focus({ preventScroll: true })
+
+    const desktop = window.matchMedia('(min-width: 64rem)')
+    const close = () => setOpen(false)
+    const outside = ({ target }: Event) => {
+      if (target instanceof Node && !menu.current?.contains(target) && !burger.current?.contains(target)) close()
+    }
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      close()
+      burger.current?.focus({ preventScroll: true })
+    }
+    desktop.addEventListener('change', close)
+    document.addEventListener('keydown', escape)
+    document.addEventListener('focusin', outside)
+    document.addEventListener('pointerdown', outside)
     return () => {
-      document.body.style.overflow = ''
+      document.body.style.overflow = previousOverflow
+      desktop.removeEventListener('change', close)
+      document.removeEventListener('keydown', escape)
+      document.removeEventListener('focusin', outside)
+      document.removeEventListener('pointerdown', outside)
     }
   }, [open])
 
@@ -104,6 +128,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
               type="button"
               className="nav-burger inline-flex h-10 w-10 items-center justify-center border-2 border-black text-slate-700 lg:hidden dark:border-white/30 dark:text-slate-200"
               aria-label={open ? 'Fechar menu de navegação' : 'Abrir menu de navegação'}
+              ref={burger}
               aria-expanded={open}
               aria-controls="mobile-menu"
               onClick={() => setOpen((v) => !v)}
@@ -120,6 +145,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
         </nav>
 
         <div
+          ref={menu}
           id="mobile-menu"
           hidden={!open}
           className="nav-mobile mt-2 border-2 border-black bg-white p-4 lg:hidden dark:border-white/30 dark:bg-ink-850"

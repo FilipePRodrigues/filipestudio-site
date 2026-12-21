@@ -1,4 +1,7 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
+import { getBlogPost } from '../../lib/blog.ts'
+import { SITE_META } from '../../lib/siteMeta.ts'
+import { setPageMeta } from '../../lib/seo.ts'
 import { renderMarkdown } from '../../lib/markdown.ts'
 import type { BlogPost } from '../../types/blog.ts'
 
@@ -11,6 +14,21 @@ function formatDate(date: string): string {
     month: 'long',
     year: 'numeric',
   })
+}
+
+export function BlogArticle({ slug }: { slug: string }) {
+  const post = getBlogPost(slug)
+  useEffect(() => {
+    if (!post) return
+    setPageMeta({
+      title: `${post.title} — FilipeStudio`,
+      description: post.excerpt || `Post de ${post.title} no blog do FilipeStudio.`,
+      url: `${SITE_META.url}#/blog/${post.slug}`,
+      image: post.cover,
+      type: 'article',
+    })
+  }, [post])
+  return post ? <BlogPostView post={post} /> : <BlogPostNotFound slug={slug} />
 }
 
 export function BlogPostView({ post }: { post: BlogPost }) {

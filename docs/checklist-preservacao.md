@@ -1,3 +1,5 @@
+> Registro histórico de uma versão anterior. Consulte a [Home atual](home-atual.md) antes de usar estes critérios.
+
 # Checklist de Preservação — §6 do plano (fase-4-plano-implementacao.md)
 
 **Assinado em:** FS-011.6 (lote final), branch `fs/redesign-final`, 2026-11-24.

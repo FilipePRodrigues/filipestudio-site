@@ -107,8 +107,8 @@ export function Footer() {
             </h2>
             <ul className="mt-4 space-y-2.5 text-sm text-slate-600 dark:text-slate-400">
               <li>
-                <a href={`mailto:${BRAND.email}`} className="footer-link inline-flex items-center gap-2">
-                  <MailIcon className="h-4 w-4" />
+                <a href={`mailto:${BRAND.email}`} className="footer-link inline-flex max-w-full items-center [overflow-wrap:anywhere] gap-2">
+                  <MailIcon className="h-4 w-4 shrink-0" />
                   {BRAND.email}
                 </a>
               </li>

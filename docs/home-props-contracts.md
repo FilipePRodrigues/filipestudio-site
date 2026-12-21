@@ -1,3 +1,5 @@
+> Registro histórico de uma versão anterior. Consulte a [Home atual](home-atual.md) antes de usar estes critérios.
+
 # Home — Props/Types Contracts (estado real pós-redesign)
 
 Espelho do estado **real** das props dos componentes da Home após o redesign

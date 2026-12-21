@@ -1,0 +1,70 @@
+# Continuidade do Filipe Studio
+
+Atualizado em 21/12/2026. Branch local `refactor/technical-stability`, baseada em `8352857`. Confira o Git antes de retomar.
+
+## Estado do projeto
+
+- **1.1 — Sincronização.** Base alinhada com a main. Backup e stash preservados. Não reaplique o stash antigo sobre a versão publicada. Mantenha os originais de `generated_images/` fora do versionamento.
+- **1.2 — Limpeza técnica.** Removidos GSAP, componentes e estilos antigos. O responsável executou instalação com lockfile, lint, 10 testes e build com sucesso nessa etapa.
+- **1.3 — Responsividade e acessibilidade.** Ajustados menu móvel, foco, atalho para o conteúdo, campos do formulário e e-mail do rodapé. Confira a [estrutura atual da Home](home-atual.md) e as [instruções do projeto](../AGENTS.md).
+
+## Validação da etapa 1.3
+
+- Lint e build passaram. O Vite avisou sobre o script clássico `gtag-init.js`.
+- Home, blog e artigo foram medidos nos dois temas, de 320 a 1920 px. Sem estouro horizontal detectado nas 54 combinações. Testados Escape, retorno ao desktop, atalho do blog e formulário vazio.
+- Quatro testes passaram. Seis ficaram bloqueados por falta de permissão para abrir o servidor local. O servidor da suíte Playwright também não iniciou. Revalidar em ambiente compatível antes da publicação.
+
+## 1.4 — Performance local
+
+- O blog carrega o conteúdo Markdown apenas nas rotas correspondentes. O arquivo JS principal passou de 71,66 para 66,23 kB sem compressão. React permanece separado. O HTML do build pré-carrega apenas React entre os módulos JS.
+- As duas cenas juntas passaram de 987.257 bytes em JPG para 689.284 em WebP de 1260 px ou 242.698 em 720 px. Os JPGs seguem como alternativa. O navegador escolheu 1260 px no teste de 390 px. A economia depende da densidade e da largura da tela.
+- Antecipada a descoberta das fontes e adiada a inicialização do Analytics. A escultura reaproveita cálculos dos anéis e pausa com a aba oculta.
+- Lint, build e git diff --check passaram. Persiste o aviso do Vite sobre gtag-init.js. Conferidos carregamento das cenas e largura da página em 390 e 1440 px, navegação e títulos do blog. Quatro testes passaram e seis seguem bloqueados por EPERM no servidor local.
+- Lighthouse não abriu a porta de depuração do Chrome. Faltam as auditorias mobile e desktop sobre o build de produção. Metas de desempenho de 90 no celular e 95 no desktop, demais categorias 95. Sem dados de campo para confirmar LCP ≤ 2,5 s, INP ≤ 200 ms e CLS ≤ 0,1.
+
+## 1.5 — Testes automatizados
+
+- A suíte Playwright atual tem 19 testes. Inclui Home, blog, CTAs, links, menu, temas, FAQ, galeria, formulário sem envio real e dez larguras entre 320 e 2560 px. O [README](../README.md) explica como usar o servidor já aberto e separar capturas de comparação por pixels.
+- O teste de importação do blog simula a resposta HTTP dentro do subprocesso, sem modificar a lógica de produção. Os 10 testes unitários passaram. Lint, build, verificação de tipos do aplicativo e da suíte e git diff --check passaram.
+- No navegador integrado, conferidos FAQ por teclado, âncoras internas, atributos das imagens, Home em 390 e 1440 px e largura em 2560 px. Sem erros de console observados nessa amostra.
+- A descoberta dos testes passou. A execução com a URL local de 5175 parou antes do primeiro cenário por ausência do Chromium 1255. O Chromium 1248 disponível não abriu por restrição do macOS neste ambiente. Nenhuma comparação visual automática foi concluída.
+
+## Revalidação local de 21/12/2026
+
+Lint, build, tipos da suíte, 10 testes unitários e git diff --check passaram. Comparação com o código de 8352857 compilado pelo mesmo Vite e dependências disponíveis da versão atual (o lock antigo exige GSAP 3.15.1 ausente no cache). Prévia local no Vite, sem Analytics, sem limitação de rede ou CPU, uma carga por versão e largura, cache compartilhado. Valores de laboratório via PerformanceObserver, sem equivalência com Lighthouse ou dados de campo.
+
+| Largura | LCP anterior | LCP atual | CLS em ambas |
+| --- | ---: | ---: | ---: |
+| 390 px | 2.588 ms | 2.388 ms | 0 |
+| 1440 px | 2.392 ms | 2.392 ms | 0 |
+
+Home, benefícios, portfólio, sobre e contato mantiveram as dimensões em 390 e 1440 px. Posição horizontal, tamanho e fonte dos títulos coincidiram nos dois temas. Nas dez larguras por tema não houve rolagem horizontal da página. Uma medição de nav excedeu a coluna durante redimensionamento rápido em 1366 px, sem reprodução em largura fixa nos dois temas. Sem erros observados no console da comparação.
+
+## Validação unificada
+
+O Chromium 1255 já está instalado. Os 19 erros da execução anterior no Mac indicaram conexão recusada na porta 5175. O novo comando `npm run validate` prepara sua própria prévia. Neste ambiente passaram lint, 10 testes unitários e build. A abertura da porta 4174 foi bloqueada por EPERM. Os relatórios ficam em `output/validate/` por execução.
+
+## Execução no Mac em 21/12/2026
+
+Relatórios em `output/validate/2026-12-21T19-03-52.972Z/`. Lint, 10 testes unitários, build e prévia passaram. Playwright passou nos 19 cenários sem instabilidade ou omissões. Foram geradas 20 capturas, sem comparação automática com referências por pixels.
+
+| Lighthouse | Performance | Acessibilidade | Boas práticas | SEO | LCP | CLS | TBT |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Mobile | 77 | 100 | 100 | 100 | 4,7 s | 0 | 250 ms |
+| Desktop | 97 | 100 | 100 | 100 | 1,2 s | 0 | 0 ms |
+
+A execução das auditorias passou, mas performance e LCP mobile ficaram fora das metas. O LCP é o título inicial. O Lighthouse aponta atraso de renderização e CSS externo de fontes bloqueante. TBT é métrica de laboratório. INP de campo continua sem dados.
+
+## 1.4.1 — Otimização mobile validada em laboratório
+
+Pré-carregamento da Inter, CSS de fontes assíncrono, menor prioridade do Analytics e canvas oculto até a saída da intro. Até 740 px a intro dura 1,16 s em vez de 1,98 s e o título entra sem esperar uma transição de opacidade. Novo teste de abertura móvel automática. Lint, testes unitários e build passaram. A prévia local foi bloqueada por EPERM na porta 4174.
+
+## Validação final da 1.4.1
+
+Execução local em `output/validate/2026-12-21T19-13-57.900Z/`. Lint, build, 10 testes unitários e 20 cenários Playwright aprovados. As 20 imagens estáticas com movimento reduzido coincidem com as da rodada anterior nos dois temas e larguras de 390 e 1440 px. Não cobrem a fluidez da animação.
+
+Mobile passou de 77 para 100, LCP de 4,7 para 0,8 s e TBT de 250 para 40 ms. Desktop manteve 97, LCP de 1,2 s e TBT zero. CLS zero e notas 100 em acessibilidade, boas práticas e SEO nos dois perfis. LCP mede a renderização do título, que pode ocorrer sob a intro. Sem INP de campo.
+
+## Próxima ação
+
+Aguardar aprovação da etapa 2.1, apresentação de Hora Certa no portfólio. Publicação da Fase 1 autorizada via PR para a main.

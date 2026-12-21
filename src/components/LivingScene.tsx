@@ -57,7 +57,8 @@ function canopy(image: HTMLImageElement, x: number, y: number, w: number, h: num
   patch.width = w*2
   patch.height = h*2
   const c = patch.getContext('2d')!
-  c.drawImage(image,x*2,y*2,w*2,h*2,0,0,w*2,h*2)
+  // Normalize both responsive sources to the original animation coordinates.
+  c.drawImage(image, -x*2, -y*2, 1260, 840)
   c.globalCompositeOperation = 'destination-in'
   c.scale(w,h)
   const edge = c.createRadialGradient(1,1,.54,1,1,1)
@@ -134,8 +135,15 @@ export function LivingScene({ scene, alt }: { scene: 'triatlo' | 'vendas'; alt: 
   }, [scene])
   return (
     <div className="story-art">
-      <img ref={picture} src={assetUrl('/studio-' + scene + '.jpg')} width="1260" height="840"
-        alt={alt} loading="lazy" decoding="async" />
+      <picture>
+        <source
+          type="image/webp"
+          srcSet={`${assetUrl('/studio-' + scene + '-720.webp')} 720w, ${assetUrl('/studio-' + scene + '-1260.webp')} 1260w`}
+          sizes="(max-width: 840px) 110vw, (max-width: 1560px) 63vw, 880px"
+        />
+        <img ref={picture} src={assetUrl('/studio-' + scene + '.jpg')} width="1260" height="840"
+          alt={alt} loading="lazy" decoding="async" />
+      </picture>
       <canvas ref={layer} width="1260" height="840" aria-hidden="true" />
     </div>
   )

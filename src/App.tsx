@@ -18,7 +18,6 @@ import { TechStrip } from './components/TechStrip.tsx'
 import { useMouseParallax } from './hooks/useMouseParallax.ts'
 import { useScrollReveal } from './hooks/useScrollReveal.ts'
 import { useTheme } from './hooks/useTheme.ts'
-import { getBlogPost, getBlogPosts } from './lib/blog.ts'
 import { setPageMeta } from './lib/seo.ts'
 import { SITE_META } from './lib/siteMeta.ts'
 
@@ -26,8 +25,7 @@ const BASE_URL = SITE_META.url
 
 // Blog components lazy-loaded — marked + dompurify (~150KB) only fetched on blog visit
 const BlogIndex = lazy(() => import('./components/blog/BlogIndex.tsx').then((m) => ({ default: m.BlogIndex })))
-const BlogPostView = lazy(() => import('./components/blog/BlogPostView.tsx').then((m) => ({ default: m.BlogPostView })))
-const BlogPostNotFound = lazy(() => import('./components/blog/BlogPostView.tsx').then((m) => ({ default: m.BlogPostNotFound })))
+const BlogArticle = lazy(() => import('./components/blog/BlogPostView.tsx').then(m => ({ default: m.BlogArticle })))
 
 type Route =
   | { name: 'home'; section: string }
@@ -73,7 +71,7 @@ function Landing({ section }: { section: string }) {
   }, [section])
 
   return (
-    <main id="conteudo">
+    <main id="conteudo" tabIndex={-1}>
       <Hero />
       <TechStrip />
       <Services />
@@ -107,18 +105,7 @@ export default function App() {
         url: `${BASE_URL}#/blog`,
         type: 'blog',
       })
-    } else if (route.name === 'post') {
-      const post = getBlogPost(route.slug)
-      if (post) {
-        setPageMeta({
-          title: `${post.title} — FilipeStudio`,
-          description: post.excerpt || `Post de ${post.title} no blog do FilipeStudio.`,
-          url: `${BASE_URL}#/blog/${post.slug}`,
-          image: post.cover,
-          type: 'article',
-        })
-      }
-    } else {
+    } else if (route.name === 'home') {
       setPageMeta({
         title: SITE_META.title,
         description: SITE_META.description,
@@ -136,7 +123,17 @@ export default function App() {
   return (
     <>
       <BrandIntro />
-      <a href="#conteudo" className="skip-link">
+      <a
+        href="#conteudo"
+        className="skip-link"
+        onClick={(event) => {
+          // A âncora não deve substituir a rota do blog.
+          event.preventDefault()
+          const main = document.getElementById('conteudo')
+          main?.focus({ preventScroll: true })
+          main?.scrollIntoView()
+        }}
+      >
         Pular para o conteúdo principal
       </a>
 
@@ -145,20 +142,17 @@ export default function App() {
       {route.name === 'home' ? <Landing section={route.section} /> : null}
 
       {route.name === 'blog' ? (
-        <main id="conteudo">
+        <main id="conteudo" tabIndex={-1}>
           <Suspense fallback={<BlogLoading />}>
-            <BlogIndex posts={getBlogPosts()} />
+            <BlogIndex />
           </Suspense>
         </main>
       ) : null}
 
       {route.name === 'post' ? (
-        <main id="conteudo">
+        <main id="conteudo" tabIndex={-1}>
           <Suspense fallback={<BlogLoading />}>
-            {(() => {
-              const post = getBlogPost(route.slug)
-              return post ? <BlogPostView post={post} /> : <BlogPostNotFound slug={route.slug} />
-            })()}
+            <BlogArticle slug={route.slug} />
           </Suspense>
         </main>
       ) : null}

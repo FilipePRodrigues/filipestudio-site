@@ -1,5 +1,5 @@
 import { SERVICES } from '../data/content.ts'
-import { PixelIcon } from './PixelIcon.tsx'
+import { FeatureHeading } from './FeatureHeading.tsx'
 
 export function Services() {
   return (
@@ -23,12 +23,7 @@ export function Services() {
           {SERVICES.map((service) => (
             <div key={service.id} className="tilt-panel reveal">
               <article className="service-card h-full">
-                <div className="service-icon">
-                  <PixelIcon name={service.icon} />
-                </div>
-                <h3 className="mt-5 font-display text-xl font-semibold text-slate-900 dark:text-white">
-                  {service.title}
-                </h3>
+                <FeatureHeading kind="service" icon={service.icon} title={service.title} />
                 <p className="mt-3 text-slate-600 dark:text-slate-300">{service.description}</p>
                 <ul className="mt-4 space-y-2 text-sm text-slate-500 dark:text-slate-400">
                   {service.bullets.map((bullet) => (

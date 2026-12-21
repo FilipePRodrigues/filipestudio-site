@@ -31,31 +31,18 @@ Design moderno, performance e conversão — do primeiro clique ao fechamento.
 
 ---
 
-## 🎨 Paleta (brand board · tokens em `src/index.css`)
+## Identidade visual
 
-| Cor | Hex | Token | Uso |
-| --- | --- | --- | --- |
-| Roxo Código | `#7C3AED` | `--accent` | Destaque primário: links, barras, foco |
-| Azul Deploy | `#3B82F6` | `--accent-2` | Destaque secundário: hover, tags, ícones |
-| Ciano Neon | `#22D3EE` (dark) · `#0891B2` (light) | `--accent-neon` | Destaque de ação: CTA, dot ativo, foco |
-| Ciano texto AA | `#22D3EE` (dark) · `#0F6D87` (light) | `--accent-neon-text` | Texto pequeno ciano (≥4.5:1 nos dois temas) |
-| Roxo Claro | `#A78BFA` | `--roxo-claro` | Gradientes, hover de link |
-| Noite | `#0B0B1F` | `--bg` dark · `--fg` light | Fundo dark / texto light |
-| Névoa | `#EEF0FF` | `--fg` dark · `--bg` light | Texto dark / fundo light |
-| Índigo Profundo | `#1B1550` (dark) · `#E4E7FA` (light) | `--surface-deep` | Superfície elevada (Sobre, Processo) |
+A [documentação da Home](docs/home-atual.md) descreve as seções e a validação visual. O tema escuro é o padrão. A escolha do visitante fica no localStorage.
 
-<div align="center">
-  <img src="public/favicon.svg" width="64" alt="FilipeStudio icon" />
-</div>
-
----
+A paleta da marca usa roxo, azul e ciano. As cores base estão no tema Tailwind de `src/index.css`. As variáveis de tema e o acabamento da interface ficam em `src/studio.css`. O HTML carrega as duas folhas externas nessa ordem para respeitar a política de estilos.
 
 ## 🛠 Stack
 
 | Camada | Tecnologia |
 | --- | --- |
 | Interface | React 19 · TypeScript 6 |
-| Estilo | Tailwind CSS 4 · Space Grotesk · JetBrains Mono |
+| Estilo | Tailwind CSS 4 · Inter · Montserrat · Press Start 2P |
 | Build | Vite |
 | Deploy | GitHub Pages · GitHub Actions |
 
@@ -69,7 +56,7 @@ git clone https://github.com/FilipePRodrigues/filipestudio-site.git
 cd filipestudio-site
 
 # 2. Dependências
-npm install
+npm ci
 
 # 3. Dev server
 npm run dev
@@ -82,15 +69,25 @@ npm run build
 
 ## 🧪 Testes
 
+A suíte Playwright ainda contém expectativas da antiga interface. Consulte [Home atual](docs/home-atual.md) para a verificação complementar.
+
 ```bash
 # Testes unitários (node --test) — rodam também no CI (deploy-pages.yml)
 # · scripts/issue-to-post.test.mjs  — regressões do blog por Issue
 # · scripts/check-jsonld.test.mjs   — sincronia FAQS (content.ts) × FAQPage (index.html) + priceRange
 npm test
 
+# Validação completa com Chrome instalado e Chromium do Playwright disponível
+# A primeira execução pode precisar de rede para baixar o Lighthouse 13.6.0
+npm run validate
+
 # Contrato e2e da home (tests/home-contract.e2e.spec.ts)
-# Sobe o dev server (vite em 127.0.0.1:5173) e valida DOM, motion, interação e CLS
+# Instale o Chromium compatível na primeira execução ou após atualizar Playwright
+npx playwright install chromium
+# Inicia Vite em 127.0.0.1:5173 se necessário
 npx playwright test
+# Alternativa para o servidor local já aberto
+PLAYWRIGHT_BASE_URL=http://localhost:5175/filipestudio-site/ npx playwright test
 
 # Qualidade
 npm run lint
@@ -101,6 +98,19 @@ npm run build
 > `npm run lint` + `npm test` (`node --test`); a suíte Playwright não roda no
 > CI — execute `npx playwright test` local (com a porta 5173 livre) como gate
 > antes de cada lote e cite o resultado no resumo.
+
+O comando `npm run validate` roda lint, testes unitários e build isolado. Com o build pronto, abre uma prévia local a partir da porta 4174, executa Playwright e Lighthouse mobile e desktop e encerra essa prévia. Cada execução grava um resumo e os relatórios disponíveis em `output/validate/<data-hora>/`. Falhas de execução retornam código diferente de zero. As notas do Lighthouse são informativas. A comparação por pixels continua opcional.
+
+Se necessário, defina `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` com o caminho de um Chromium compatível.
+Use apenas um servidor local de confiança e mantenha a barra final na URL.
+A suíte captura cinco seções a 390 e 1440 px nos dois temas, com movimento reduzido.
+Confira os anexos com `npx playwright show-report`. Capturas isoladas não comprovam paridade visual.
+
+Para comparar pixels, use a mesma versão de Chromium, sistema operacional e fontes.
+Gere as referências em uma versão visualmente aprovada com
+`COMPARE_VISUAL=1 npx playwright test --update-snapshots=missing`, revise as imagens e preserve as referências.
+Na versão em análise, rode `COMPARE_VISUAL=1 npx playwright test --update-snapshots=none`.
+Investigue diferenças antes de renovar qualquer referência.
 
 ---
 
@@ -133,7 +143,8 @@ Para publicar um post, basta abrir uma Issue com label `blog`:
 │   ├── data/              # conteúdo do site (copy e planos)
 │   ├── hooks/             # theme, scroll reveal
 │   ├── lib/               # blog, markdown, seo, asset helpers
-│   └── index.css          # design tokens da marca
+│   ├── index.css          # Tailwind e estilos base
+│   └── studio.css         # temas, cenas e abertura
 └── .github/workflows      # deploy Pages + blog from issue
 ```
 
