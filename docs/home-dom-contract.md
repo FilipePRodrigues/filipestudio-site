@@ -1,3 +1,5 @@
+> Registro histórico de uma versão anterior. Consulte a [Home atual](home-atual.md) antes de usar estes critérios.
+
 # Home — DOM & Motion Contract (Luxury/GSAP)
 
 Objetivo: permitir **implementação incremental** do redesign aprovado sem quebrar contratos visuais e de motion já codados.

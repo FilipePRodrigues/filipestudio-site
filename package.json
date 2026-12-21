@@ -8,12 +8,12 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "test": "node --test scripts/*.test.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "validate": "node scripts/validate.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
     "dompurify": "^3.5.1",
-    "gsap": "^3.15.0",
     "marked": "^18.1.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",

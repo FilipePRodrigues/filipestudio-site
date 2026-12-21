@@ -10,15 +10,12 @@
  * - cover com aspas é serializado com segurança
  * - slug não permite path traversal
  *
- * IMPORTANTE: usar execFile assíncrono (não execFileSync) — o servidor HTTP
- * local roda no mesmo processo e o sync bloquearia o event loop (deadlock).
  */
-import { test, before, after } from 'node:test'
+import { test, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import fs from 'node:fs'
-import http from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -26,23 +23,11 @@ import { fileURLToPath } from 'node:url'
 const execFileAsync = promisify(execFile)
 const scriptPath = fileURLToPath(new URL('./issue-to-post.mjs', import.meta.url))
 const tempDirs = []
-let server
-let baseUrl
-
-before(async () => {
-  // Servidor local serve um SVG "malicioso" para o teste de download.
-  server = http.createServer((_req, res) => {
-    res.setHeader('Content-Type', 'image/svg+xml')
-    res.setHeader('Connection', 'close')
-    res.end('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')
-  })
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
-  baseUrl = `http://127.0.0.1:${server.address().port}`
-})
+// Só o subprocesso do teste recebe a resposta simulada. Nenhuma porta ou rede externa.
+const baseUrl = 'https://fixture.invalid'
+const fixture = new URL('./fixtures/blog-fetch.mjs', import.meta.url)
 
 after(() => {
-  server.closeAllConnections?.()
-  server.close()
   for (const dir of tempDirs) {
     fs.rmSync(dir, { recursive: true, force: true })
   }
@@ -51,7 +36,7 @@ after(() => {
 async function runIssue(body, title = 'Post de teste') {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'issue-to-post-test-'))
   tempDirs.push(dir)
-  await execFileAsync(process.execPath, [scriptPath], {
+  await execFileAsync(process.execPath, ['--import', fixture.href, scriptPath], {
     cwd: dir,
     env: { ...process.env, ISSUE_TITLE: title, ISSUE_BODY: body, ISSUE_NUMBER: '42' },
     encoding: 'utf8',

@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const baseURL = 'http://127.0.0.1:5173/filipestudio-site/'
+const baseURL = process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:5173/filipestudio-site/'
 
 export default defineConfig({
   testDir: './tests',
@@ -17,18 +17,13 @@ export default defineConfig({
     headless: true,
     screenshot: 'only-on-failure',
     video: 'off',
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
     ...devices['Desktop Chrome'],
 
-    // Hermes env seems prepackaged for a specific Chromium build.
-    // Force Playwright to use it instead of downloading headless-shell.
     browserName: 'chromium',
-    launchOptions: {
-      executablePath:
-        '/opt/hermes/tools/chromium-1208/chrome-linux64/chrome',
-    },
+    launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH },
   },
-  webServer: {
+  webServer: process.env.PLAYWRIGHT_BASE_URL ? undefined : {
     command: 'npm run dev -- --host 127.0.0.1 --port 5173',
     url: baseURL,
     reuseExistingServer: true,

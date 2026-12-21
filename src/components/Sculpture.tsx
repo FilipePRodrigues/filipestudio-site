@@ -7,9 +7,10 @@ const rings = Array.from({ length: 288 }, (_, i) => {
   const t = i * PI / 144
   const x = 72 * (sin(t) + 2 * sin(2*t))
   const y = 72 * (cos(t) - 2 * cos(2*t)) + 36
+  const dx = cos(t) + 4*cos(2*t), dy = -sin(t) + 4*sin(2*t), dz = -3.6*cos(3*t)
   return {
     x, y, z: -86.4 * sin(3*t),
-    dx: cos(t) + 4 * cos(2*t), dy: -sin(t) + 4 * sin(2*t), dz: -3.6 * cos(3*t),
+    dx, dy, dz, radiusScale: 67 / hypot(dx, dy, dz),
     color: `hsl(${231 - x*.23 + y*.06} 98% ${67 - sin(3*t)*9}%)`,
   }
 })
@@ -44,7 +45,7 @@ export function Sculpture() {
         return { x: a*u + b*w, y: c*v - d*depth, z: d*v + c*depth }
       }
       const projected = rings.map(r => ({
-        ...rotate(r.x,r.y,r.z), normal: rotate(r.dx,r.dy,r.dz), color: r.color,
+        ...rotate(r.x,r.y,r.z), normal: rotate(r.dx,r.dy,r.dz), radiusScale: r.radiusScale, color: r.color,
       })).sort((p,q) => p.z - q.z)
 
       const size = canvas.width
@@ -58,7 +59,7 @@ export function Sculpture() {
       ctx.fillStyle = paper
       for (const ring of projected) {
         const n = ring.normal
-        const radius = 67 * Math.abs(n.z) / hypot(n.x,n.y,n.z)
+        const radius = ring.radiusScale * Math.abs(n.z)
         ctx.beginPath()
         ctx.ellipse(ring.x,ring.y,radius,67,Math.atan2(n.y,n.x),0,2*PI)
         ctx.globalAlpha = .15
@@ -72,10 +73,11 @@ export function Sculpture() {
     }
     const refresh = () => {
       cancelAnimationFrame(frame)
+      if (!visible || document.hidden) return
       paper = getComputedStyle(canvas).getPropertyValue('--paper').trim()
       const size = Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2))
       if (size !== canvas.width) canvas.width = canvas.height = size
-      if (visible) draw(performance.now())
+      draw(performance.now())
     }
     const center = () => { tx = ty = 0 }
     const move = (e: PointerEvent) => {
@@ -95,6 +97,7 @@ export function Sculpture() {
     visibility.observe(canvas)
     resize.observe(canvas)
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+    document.addEventListener('visibilitychange', refresh)
     motion.addEventListener('change', refresh)
     window.addEventListener('pointermove', move, { passive: true })
     window.addEventListener('blur', center)
@@ -104,6 +107,7 @@ export function Sculpture() {
       visibility.disconnect()
       theme.disconnect()
       resize.disconnect()
+      document.removeEventListener('visibilitychange', refresh)
       motion.removeEventListener('change', refresh)
       window.removeEventListener('pointermove', move)
       window.removeEventListener('blur', center)

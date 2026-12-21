@@ -1,5 +1,5 @@
 import { useScrollReveal } from '../../hooks/useScrollReveal.ts'
-import type { BlogPostMeta } from '../../types/blog.ts'
+import { getBlogPosts } from '../../lib/blog.ts'
 
 function formatDate(date: string): string {
   if (!date) return ''
@@ -12,7 +12,8 @@ function formatDate(date: string): string {
   })
 }
 
-export function BlogIndex({ posts }: { posts: BlogPostMeta[] }) {
+export function BlogIndex() {
+  const posts = getBlogPosts()
   // Blog is lazy-loaded — reveal must trigger after mount, not with the parent route
   useScrollReveal()
 
