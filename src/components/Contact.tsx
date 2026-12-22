@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react'
+import { apiOrigin, maskPhone, saveLead, track } from '../lib/leads.ts'
+import { useRef, useState, type FormEvent } from 'react'
 import { BRAND, mailtoLink, whatsappLink } from '../data/content.ts'
 import type { ContactFormData, ProjectType } from '../types/index.ts'
 import { ArrowRight, MailIcon, WhatsAppIcon } from './icons.tsx'
@@ -14,6 +15,8 @@ const PROJECT_TYPES: { value: ProjectType; label: string }[] = [
 
 const EMPTY_FORM: ContactFormData = {
   name: '',
+  company: '',
+  budget: '',
   email: '',
   whatsapp: '',
   projectType: '',
@@ -29,7 +32,9 @@ function buildLeadMessage(form: ContactFormData): string {
     'Olá! Gostaria de solicitar um orçamento pelo site.',
     '',
     `Nome: ${form.name}`,
-    `E-mail: ${form.email}`,
+    `E-mail: ${form.email || 'Não informado'}`,
+    ...(form.company ? ['Empresa: ' + form.company] : []),
+    ...(form.budget ? ['Investimento: ' + form.budget] : []),
     `WhatsApp: ${form.whatsapp || 'Não informado'}`,
     `Tipo de projeto: ${projectTypeLabel(form.projectType)}`,
     '',
@@ -45,8 +50,12 @@ function validate(form: ContactFormData): FormErrors {
   if (form.name.trim().length < 2) {
     errors.name = 'Por favor, informe seu nome.'
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+  if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
     errors.email = 'Por favor, informe um e-mail válido.'
+  }
+  const digits = form.whatsapp.replace(/\D/g, '')
+  if (!/^[1-9]\d[2-9]\d{7,8}$/.test(digits) || /^(\d)\1+$/.test(digits)) {
+    errors.whatsapp = 'Informe um WhatsApp com DDD.'
   }
   if (!form.projectType) {
     errors.projectType = 'Por favor, selecione o tipo de projeto.'
@@ -65,21 +74,34 @@ export function Contact() {
   const [leadMessage, setLeadMessage] = useState('')
   const [leadSubject, setLeadSubject] = useState('')
 
+  const requestId = useRef('')
+  const started = useRef(false)
+  const [failed, setFailed] = useState(false)
+
   const updateField = (field: keyof ContactFormData, value: string) => {
+    if (!started.current) {
+      track('form_start')
+      started.current = true
+    }
+    requestId.current = ''
+    setSubmitted(false)
+    setFailed(false)
+    setSubmitState('idle')
     setForm((prev) => ({ ...prev, [field]: value }))
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: undefined }))
     }
   }
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (submitState === 'loading' || (apiOrigin && submitted && !failed)) return
     const nextErrors = validate(form)
     setErrors(nextErrors)
 
     if (Object.keys(nextErrors).length > 0) {
       setSubmitState('error')
-      window.setTimeout(() => setSubmitState('idle'), 600)
+      track('form_error')
       const firstField = Object.keys(nextErrors)[0]
       document.getElementById(firstField)?.focus()
       return
@@ -91,11 +113,26 @@ export function Contact() {
     setLeadMessage(message)
     setLeadSubject(subject)
 
-    window.setTimeout(() => {
-      setSubmitState('success')
-      setSubmitted(true)
+    setFailed(false)
+    setSubmitted(false)
+    if (apiOrigin) {
+      try {
+        requestId.current ||= crypto.randomUUID()
+        const website = new FormData(event.currentTarget).get('website')
+        await saveLead({ ...form, requestId: requestId.current, website })
+        started.current = false
+      } catch {
+        setSubmitState('error')
+        setFailed(true)
+        setSubmitted(true)
+        track('form_error')
+        return
+      }
+    } else {
       window.open(whatsappLink(message), '_blank', 'noopener,noreferrer')
-    }, 450)
+    }
+    setSubmitState('success')
+    setSubmitted(true)
   }
 
   return (
@@ -108,11 +145,10 @@ export function Contact() {
               id="contato-title"
               className="luxury-title mt-3 font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl dark:text-white"
             >
-              Pronto pra subir de nível?
+              O que você quer que seu site faça?
             </h2>
             <p className="mt-4 text-lg text-slate-600 dark:text-slate-300">
-              Conta um pouco do que você precisa. Retorno em até 24h úteis com uma proposta
-              clara — sem compromisso e sem enrolação.
+              Conte o que sua empresa oferece e o que você quer melhorar. Retorno em até 24h úteis com uma proposta sem compromisso.
             </p>
 
             <ul className="mt-8 space-y-4">
@@ -180,7 +216,8 @@ export function Contact() {
                 <span className="sr-only">asterisco</span> são obrigatórios.
               </p>
 
-              <div className="mt-6 space-y-5">
+              <fieldset disabled={submitState === 'loading'} className="mt-6 min-w-0 space-y-5">
+                <input hidden name="website" autoComplete="off" tabIndex={-1} />
                 <div>
                   <label htmlFor="name" className="form-label">
                     Nome completo{' '}
@@ -189,7 +226,7 @@ export function Contact() {
                     </span>
                   </label>
                   <input
-                    id="name"
+                    id="name" maxLength={100}
                     name="name"
                     type="text"
                     required
@@ -211,20 +248,15 @@ export function Contact() {
 
                 <div>
                   <label htmlFor="email" className="form-label">
-                    E-mail{' '}
-                    <span className="text-ciano" aria-hidden="true">
-                      *
-                    </span>
+                    E-mail (opcional)
                   </label>
                   <input
-                    id="email"
+                    id="email" maxLength={254}
                     name="email"
                     type="email"
-                    required
                     autoComplete="email"
                     className="form-input"
                     placeholder="voce@empresa.com.br"
-                    aria-required="true"
                     aria-invalid={Boolean(errors.email)}
                     aria-describedby={errors.email ? 'email-error' : undefined}
                     value={form.email}
@@ -239,18 +271,22 @@ export function Contact() {
 
                 <div>
                   <label htmlFor="whatsapp" className="form-label">
-                    WhatsApp
+                    WhatsApp *
                   </label>
                   <input
                     id="whatsapp"
                     name="whatsapp"
                     type="tel"
+                    required
+                    aria-invalid={Boolean(errors.whatsapp)}
+                    aria-describedby={errors.whatsapp ? 'whatsapp-error' : undefined}
                     autoComplete="tel"
                     className="form-input"
                     placeholder="(31) 9XXXX-XXXX"
                     value={form.whatsapp}
-                    onChange={(e) => updateField('whatsapp', e.target.value)}
+                    onChange={(e) => updateField('whatsapp', maskPhone(e.target.value))}
                   />
+                  {errors.whatsapp && <p className="form-error" role="alert" id="whatsapp-error">{errors.whatsapp}</p>}
                 </div>
 
                 <div>
@@ -292,7 +328,7 @@ export function Contact() {
                     </span>
                   </label>
                   <textarea
-                    id="message"
+                    id="message" maxLength={3000}
                     name="message"
                     rows={4}
                     required
@@ -310,12 +346,21 @@ export function Contact() {
                     </p>
                   ) : null}
                 </div>
-              </div>
+                <details>
+                  <summary className="cursor-pointer text-sm">Empresa e investimento (opcionais)</summary>
+                  <label className="form-label mt-3" htmlFor="company">Empresa</label>
+                  <input className="form-input" id="company" autoComplete="organization" maxLength={120}
+                    value={form.company} onChange={e => updateField('company', e.target.value)} />
+                  <label className="form-label mt-3" htmlFor="budget">Faixa de investimento</label>
+                  <input className="form-input" id="budget" maxLength={80}
+                    value={form.budget} onChange={e => updateField('budget', e.target.value)} />
+                </details>
+              </fieldset>
 
               <button
                 type="submit"
                 className={`btn-primary mt-6 w-full ${submitState === 'error' ? 'form-shake' : ''}`}
-                disabled={submitState === 'loading'}
+                disabled={submitState === 'loading' || Boolean(apiOrigin && submitted && !failed)}
                 aria-busy={submitState === 'loading'}
               >
                 {submitState === 'loading' ? (
@@ -326,7 +371,7 @@ export function Contact() {
                 ) : submitState === 'success' ? (
                   <>
                     <span aria-hidden="true">✓</span>
-                    Pronto
+                    {apiOrigin ? 'Recebido' : 'Pronto'}
                   </>
                 ) : (
                   <>
@@ -352,9 +397,11 @@ export function Contact() {
                   role="status"
                   aria-live="polite"
                 >
-                  <p className="font-semibold">Quase lá! 🎉</p>
+                  <p className="font-semibold">{failed ? 'Não foi possível confirmar o envio.' : apiOrigin ? 'Solicitação recebida!' : 'Quase lá! 🎉'}</p>
                   <p className="mt-1 text-sm">
-                    Escolha como enviar a sua mensagem — o conteúdo já está preenchido.
+                    {failed ? 'Tente novamente ou use um dos canais abaixo. Seus dados continuam no formulário.'
+                      : apiOrigin ? 'Vou analisar seu projeto e entrar em contato. Se preferir, continue a conversa abaixo.'
+                      : 'Escolha como enviar a sua mensagem — o conteúdo já está preenchido.'}
                   </p>
                   <div className="mt-4 flex flex-col gap-2 sm:flex-row">
                     <a

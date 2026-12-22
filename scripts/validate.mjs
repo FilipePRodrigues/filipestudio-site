@@ -26,7 +26,11 @@ try {
   await run('Unitários', 'npm', ['test'])
   // Isola o build para não substituir a prévia que o usuário já abriu.
   const outDir = folder + '/dist'
-  if (await run('Build', 'npm', ['run', 'build', '--', '--outDir', outDir])) {
+  if (await run('Build', 'npm', ['run', 'build', '--', '--outDir', outDir], {
+    // O Playwright intercepta esta origem reservada, sem gravar no Neon.
+    VITE_LEAD_API_ORIGIN: 'https://leads.example.invalid',
+    VITE_GA_ID: 'G-TEST',
+  })) {
     server = await preview({
       build: { outDir },
       preview: { host: '127.0.0.1', port: 4174, strictPort: false, open: false },
@@ -39,6 +43,7 @@ try {
     results['Prévia'] = 'OK'
     await run('Playwright', 'playwright', ['test', '--output', resolve(dir, 'test-results')], {
       PLAYWRIGHT_BASE_URL: url,
+      STUDIO_VALIDATE_LEADS: '1',
       PLAYWRIGHT_HTML_OUTPUT_DIR: resolve(dir, 'playwright'),
     })
     for (const mode of ['mobile', 'desktop']) {

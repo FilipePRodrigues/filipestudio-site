@@ -22,17 +22,6 @@ export interface ProcessStep {
   description: string
 }
 
-export interface PortfolioItem {
-  id: string
-  category: string
-  title: string
-  description: string
-  emoji: string
-  gradient: string
-  href?: string
-  image?: string
-}
-
 export interface Metric {
   id: string
   value: string
@@ -63,6 +52,8 @@ export interface TechItem {
 }
 
 export interface ContactFormData {
+  company: string
+  budget: string
   name: string
   email: string
   whatsapp: string

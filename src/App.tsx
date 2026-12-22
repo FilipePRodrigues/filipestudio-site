@@ -1,3 +1,4 @@
+import { Testimonials } from './components/Testimonials.tsx'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrandIntro } from './components/BrandIntro.tsx'
 import { Benefits } from './components/Benefits.tsx'
@@ -79,6 +80,7 @@ function Landing({ section }: { section: string }) {
       <Metrics />
       <Process />
       <Portfolio />
+      <Testimonials />
       <Pricing />
       <StudioStory scene="triatlo" />
       <PixelGallery />
@@ -88,7 +90,19 @@ function Landing({ section }: { section: string }) {
   )
 }
 
+const ProjectPage = lazy(() => import('./components/ProjectPage.tsx'))
+
 export default function App() {
+  const project = location.pathname.match(/\/projetos\/([^/]+)(?:\/index\.html|\/)?$/)
+  if (!project) return <Site />
+  return (
+    <Suspense fallback={<p>Carregando projeto…</p>}>
+      <ProjectPage slug={project[1]} />
+    </Suspense>
+  )
+}
+
+function Site() {
   const { theme, toggleTheme } = useTheme()
   const route = useHashRoute()
 

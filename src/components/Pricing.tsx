@@ -10,11 +10,10 @@ export function Pricing() {
             id="planos-title"
             className="luxury-title mt-3 font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl dark:text-white"
           >
-            Investimento sem enrolação
+            Qual plano faz sentido para você?
           </h2>
           <p className="mt-4 text-lg text-slate-600 dark:text-slate-300">
-            Pacotes flexíveis pra cada momento do seu negócio. O Profissional é sob medida —
-            conta teu projeto e eu mando a proposta.
+            Compare os planos e me conte o que precisa. Confirmamos juntos o escopo e o prazo antes da contratação.
           </p>
         </div>
 
@@ -25,7 +24,7 @@ export function Pricing() {
                 {tier.featured ? (
                   <div className="absolute left-1/2 top-4 z-10 -translate-x-1/2">
                     <div className="inline-flex items-center border-2 border-black bg-ciano px-4 py-1.5 font-pixel text-[10px] uppercase tracking-wider text-black shadow-pixel">
-                      ★ Mais popular
+                      Sob medida
                     </div>
                   </div>
                 ) : null}

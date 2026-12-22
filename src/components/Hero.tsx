@@ -7,7 +7,7 @@ export function Hero() {
         <div className="studio-copy">
           <div className="availability">Disponível para novos projetos</div>
           <h1 id="hero-title">Sites que<br />transformam<br /><em>cliques em<br />clientes.</em></h1>
-          <p>Sou Filipe, designer e desenvolvedor. Crio sites e landing pages sob medida para sua marca.</p>
+          <p>Sou Filipe, designer e desenvolvedor em BH. Crio sites que apresentam sua oferta e facilitam o pedido de orçamento.</p>
           <div className="studio-actions">
             <a href="#contato" className="btn-primary">Vamos conversar <span aria-hidden="true">↗</span></a>
             <a href="#portfolio" className="btn-secondary">Ver portfólio <span aria-hidden="true">↓</span></a>

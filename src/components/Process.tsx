@@ -13,7 +13,7 @@ export function Process() {
             Simples, transparente e sem surpresa
           </h2>
           <p className="mt-4 text-lg text-slate-600 dark:text-slate-300">
-            Quatro etapas claras pra tirar o projeto do papel e colocar no ar com qualidade.
+            Da primeira conversa à publicação, você acompanha cada etapa e aprova o visual antes do desenvolvimento.
           </p>
         </div>
 

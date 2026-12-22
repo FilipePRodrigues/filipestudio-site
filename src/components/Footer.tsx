@@ -13,6 +13,14 @@ const SERVICE_LINKS = [
 const YEAR = new Date().getFullYear()
 
 export function Footer() {
+  const metrics = (value: string) => {
+    try {
+      localStorage.setItem('studio-metrics', value)
+      location.reload()
+    } catch {
+      window.alert('O navegador bloqueou o salvamento da preferência.')
+    }
+  }
   return (
     <footer
       className="border-t-2 border-black bg-white/85 dark:border-white/20 dark:bg-ink-950/85"
@@ -132,16 +140,20 @@ export function Footer() {
             Privacidade & LGPD
           </h2>
           <p className="mt-2">
-            Os dados pessoais coletados neste formulário (nome, e-mail, WhatsApp e mensagem) são
-            utilizados exclusivamente para responder à sua solicitação de orçamento e para comunicação
-            comercial, nos termos da Lei Geral de Proteção de Dados (Lei nº 13.709/2018). Não
-            compartilhamos suas informações com terceiros. Você pode solicitar a correção ou exclusão
+            Usamos seus dados de contato, as informações do projeto e a origem da campanha para
+            responder ao orçamento e acompanhar o atendimento. Ao escolher WhatsApp ou e-mail,
+            você compartilha a mensagem com o canal escolhido. Solicite a correção ou exclusão
             dos seus dados a qualquer momento pelo e-mail{' '}
             <a href={`mailto:${BRAND.email}`} className="underline hover:text-ciano">
               {BRAND.email}
             </a>
             .
           </p>
+          <p className="mt-3">O Google Analytics é opcional. Sua escolha recarrega a página e pode ser alterada aqui.</p>
+          <div className="mt-2 flex flex-wrap gap-4">
+            <button type="button" className="underline" onClick={() => metrics('yes')}>Permitir métricas</button>
+            <button type="button" className="underline" onClick={() => metrics('no')}>Desativar métricas</button>
+          </div>
         </div>
 
         <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-slate-200/80 pt-8 text-sm text-slate-500 dark:border-white/10 dark:text-slate-400 sm:flex-row">

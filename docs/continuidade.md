@@ -65,6 +65,22 @@ Execução local em `output/validate/2026-12-21T19-13-57.900Z/`. Lint, build, 10
 
 Mobile passou de 77 para 100, LCP de 4,7 para 0,8 s e TBT de 250 para 40 ms. Desktop manteve 97, LCP de 1,2 s e TBT zero. CLS zero e notas 100 em acessibilidade, boas práticas e SEO nos dois perfis. LCP mede a renderização do título, que pode ocorrer sob a intro. Sem INP de campo.
 
-## Próxima ação
+## Fase 2 — Portfólio e conteúdo comercial
 
-Aguardar aprovação da etapa 2.1, apresentação de Hora Certa no portfólio. Publicação da Fase 1 autorizada via PR para a main.
+Fase 1 publicada na main remota em b7804ba pela PR 16. O Git da pasta original permanece em 8352857 com a Fase 1 no diretório de trabalho. Conferir a base antes do próximo commit.
+
+Hora Certa foi retirado a pedido do responsável até o lançamento. Capa e texto preservados apenas em drafts/ local, ignorado pelo Git. Revalidar o link antes de integrar a src/data/projects.ts. Cards e estudos individuais de Preço Absurdo e Filipe Studio, depoimentos ocultos até autorização e revisão de textos e chamadas comerciais sem reajustes.
+
+Validações da Fase 2 concluídas. Lint, 10 testes e build aprovados. Playwright passou em 22 dos 23 testes na rodada completa. Após ajustar o título do passo 03, isolar o servidor na porta 15173 e corrigir o caminho de gtag-init.js, o teste de 1024 px passou nos dois temas na reexecução isolada no Mac. Capturas do portfólio escuro revisadas em 390 e 1440 px. Lighthouse com desempenho 100 mobile e 97 desktop. Sem publicação da Fase 2.
+
+## Fase 3 — Captação e métricas em validação local
+
+Formulário, API Node/SQLite, fila n8n e GA4 opcional. [Configuração e proposta Hermes](leads.md). Sem hospedagem ou automação ativada. Sem API, o fluxo atual por WhatsApp e e-mail continua disponível. Lint, 14 testes, TypeScript e builds padrão e com origem fictícia verificados. Persistência em disco e falha seguida de reenvio testadas com dados fictícios. Validação de 21/12 às 21h55 aprovada sem API configurada. Playwright 23 de 23, Lighthouse 100 em desempenho, acessibilidade, boas práticas e SEO nos dois perfis. Capturas de contato revisadas em 390 e 1440 px. Em 390 px, conferir durante a rolagem se o atalho flutuante sobrepõe o seletor de projeto. Pendentes hospedagem, envio HTTP real em homologação, n8n e GA4. Sem publicação.
+
+### Preparação do Render e Neon
+
+API com PostgreSQL no Render e SQLite opcional local. Blueprint com plano gratuito proposto, deploy automático desligado e banco obrigatório. Fila sem consultas ociosas. CI inclui teste PGlite e aceita VITE_LEAD_API_ORIGIN. Lint, build, 14 testes gerais e um de PostgreSQL incorporado passaram. Verificada recusa de inicialização sem DATABASE_URL no modo Render. Os 23 testes de navegador são anteriores a esta adaptação. Neon Free na organização Preço Absurdo, projeto separado Filipe Studio (noisy-sky-13132818), região São Paulo, banco filipestudio. Schema aplicado e unicidade validada em tabela temporária, zero registros persistidos. Render My Workspace, serviço gratuito filipestudio-leads, deploy manual live em 5bea786. Branch remota feat/lead-capture-and-analytics em 13f6ec9 após remoção do workflow de teste, mesma árvore que 5bea786. Base remota b7804ba, main inalterada. Git local ainda sem fetch por EPERM, usar a branch remota como referência. Homologação registrou 3 tentativas e 1 contato fictício preservado no Neon, delivery off. Sem relatório final do Actions para comprovar o 409. n8n adiado pelo responsável. Não houve PR nem merge.
+
+### Formulário e Analytics — alteração local
+
+Configurada a origem padrão do Render no fluxo do Pages. Sem alteração da main ou da branch remota. Lint, build com endereço do Render, TypeScript, 16 testes gerais e um de PostgreSQL aprovados. Em memória, 422/201/200/409 produziram somente uma conversão. Verificados DNT, GPC, recusa e eventos próprios. Validação de 21/12 às 22h31 aprovada no Mac. Playwright 24 de 24 com API e GA simulados, incluindo falha e reenvio. Lighthouse 100 em desempenho, acessibilidade, boas práticas e SEO nos dois perfis. Pendentes validação no DebugView e revisão da medição automática antes de liberar produção.

@@ -3,7 +3,6 @@ import type {
   Benefit,
   FaqItem,
   Metric,
-  PortfolioItem,
   PricingTier,
   ProcessStep,
   Service,
@@ -59,59 +58,59 @@ export const SERVICES: Service[] = [
     id: 'institucionais',
     title: 'Sites Institucionais',
     description:
-      'Seu canto na internet com a sua cara. Estrutura clara, identidade forte e pronto pro Google desde o dia zero.',
+      'Para empresas que precisam apresentar serviços, equipe e formas de contato em um só lugar.',
     icon: 'code',
     bullets: [
-      'Design que parece você (não template)',
-      'Responsivo do mobile ao ultrawide',
-      'Formulários e integrações no ponto',
+      'Visual alinhado à sua marca',
+      'Navegação no celular e no computador',
+      'Formulários e integrações',
     ],
   },
   {
     id: 'landing-pages',
-    title: 'Landing Pages que Convertem',
+    title: 'Páginas de campanha',
     description:
-      'Uma página, um objetivo: transformar visita em cliente. Copy na medida, CTA no lugar certo e zero enrolação.',
+      'Para quem anuncia uma oferta e precisa levar o visitante do primeiro clique ao pedido de orçamento.',
     icon: 'target',
     bullets: [
-      'Estrutura pensada em conversão',
-      'CRM e anúncios plugados',
-      'Velocidade que não espanta lead',
+      'Apresentação da oferta e dos benefícios',
+      'Integração com anúncios e gestão de contatos',
+      'Botões de contato em pontos estratégicos',
     ],
   },
   {
     id: 'one-page',
-    title: 'One Page & Portfólio',
+    title: 'Página única e portfólio',
     description:
-      'Presença enxuta e afiada numa página só. Ideal pra quem precisa existir online sem drama.',
+      'Para profissionais que querem reunir trabalhos, apresentação e contato em um único link.',
     icon: 'browser',
     bullets: [
-      'Direto ao ponto',
-      'Entrega rápida',
-      'Perfeito pra bio link e portfólio',
+      'Apresentação dos seus serviços',
+      'Seleção de trabalhos',
+      'Link para compartilhar nas redes sociais',
     ],
   },
   {
     id: 'redesign',
     title: 'Redesign & Otimização',
     description:
-      'Site velho ou que não converte? A gente ressuscita com UX, velocidade e visual que bate.',
+      'Para empresas cujo site ficou difícil de usar, demora para abrir ou já não representa a marca.',
     icon: 'growth',
-    bullets: ['Auditoria de UX e performance', 'Visual modernizado', 'Migração sem downtime'],
+    bullets: ['Análise de navegação e velocidade', 'Visual modernizado', 'Planejamento da migração'],
   },
   {
     id: 'seo',
-    title: 'SEO Técnico',
+    title: 'Otimização para buscas',
     description:
-      'Pra seu site ser encontrado, não só existir. Semântica, Core Web Vitals e o básico bem feito.',
+      'Para quem tem um site e quer entender o que dificulta a leitura das páginas pelo Google.',
     icon: 'chart',
-    bullets: ['Auditoria técnica completa', 'Schema.org e meta tags', 'Relatórios de indexação'],
+    bullets: ['Auditoria técnica completa', 'Informações para os buscadores', 'Relatórios de páginas encontradas pelo Google'],
   },
   {
     id: 'manutencao',
     title: 'Manutenção & Suporte',
     description:
-      'O combinado não para no deploy. Site no ar, atualizado e com suporte quando você precisar.',
+      'Para quem precisa manter o site atualizado e ter a quem recorrer quando algo falha.',
     icon: 'battery',
     bullets: ['Atualizações e correções', 'Monitoramento e backups', 'Ajustes sob demanda'],
   },
@@ -120,44 +119,44 @@ export const SERVICES: Service[] = [
 export const BENEFITS: Benefit[] = [
   {
     id: 'performance',
-    title: 'Performance real',
+    title: 'Carregamento rápido',
     description:
-      'Carrega em segundos. Core Web Vitals no verde pra não perder cliente (nem ranqueio).',
+      'Otimizo imagens e scripts para que seu cliente consiga ler a oferta mesmo em uma conexão móvel.',
     icon: 'growth',
   },
   {
     id: 'responsivo',
-    title: '100% responsivo',
+    title: 'Em diferentes telas',
     description:
-      'Do celular ao desktop sem quebrar. A maioria do seu público tá no mobile — e eu não esqueço disso.',
+      'Testo a navegação, os botões e o formulário em telas de diferentes tamanhos.',
     icon: 'cursor',
   },
   {
     id: 'seo',
-    title: 'SEO desde o início',
+    title: 'Busca no Google',
     description:
-      'Estrutura e metadados pensados pra Google entender (e premiar) o que você faz.',
+      'Organizo títulos e descrições para que os buscadores entendam o conteúdo de cada página.',
     icon: 'wifi',
   },
   {
     id: 'design',
     title: 'Design exclusivo',
     description:
-      'Nada de template genérico. Identidade visual única que faz sua marca ser lembrada.',
+      'As cores, a tipografia e as imagens seguem a identidade da sua empresa.',
     icon: 'idea',
   },
   {
     id: 'prazos',
-    title: 'Prazos cumpridos',
+    title: 'Prazos definidos',
     description:
-      'Cronograma transparente e comunicação constante. Você sabe exatamente onde a gente tá.',
+      'Você recebe um cronograma e acompanha o que está pronto e o que precisa da sua aprovação.',
     icon: 'trophy',
   },
   {
     id: 'suporte',
-    title: 'Suporte contínuo',
+    title: 'Apoio após a entrega',
     description:
-      'Entreguei e continuo junto. Lançamento, ajustes e evolução do projeto.',
+      'Depois da publicação, acompanho os ajustes conforme o suporte previsto na proposta.',
     icon: 'coffee',
   },
 ]
@@ -166,55 +165,30 @@ export const PROCESS_STEPS: ProcessStep[] = [
   {
     id: 'briefing',
     step: '01',
-    title: 'Briefing',
+    title: 'Conversa inicial',
     description:
-      'A gente conversa: objetivo, público, prazo, o que te tira do sono. Antes de qualquer pixel, eu entendo o seu negócio.',
+      'Você me conta o que vende, quem atende e qual ação espera que o visitante faça. Com isso, preparo o escopo, o prazo e o orçamento.',
   },
   {
     id: 'design',
     step: '02',
     title: 'Design',
     description:
-      'Wireframe e layout com a sua identidade. Você aprova cada etapa antes de a gente avançar.',
+      'Organizo os conteúdos e apresento o visual das páginas. Você revisa a proposta antes da programação.',
   },
   {
     id: 'dev',
     step: '03',
-    title: 'Dev',
+    title: 'Programação',
     description:
-      'Código limpo, rápido e responsivo. Integrações, formulários, SEO técnico e testes de verdade.',
+      'Desenvolvo as páginas e testo os links, formulários e integrações no celular e no computador.',
   },
   {
     id: 'entrega',
     step: '04',
     title: 'Entrega & Suporte',
     description:
-      'Publicação, treinamento e acompanhamento pós-lançamento. O jogo continua depois do deploy.',
-  },
-]
-
-export const PORTFOLIO: PortfolioItem[] = [
-  {
-    id: 'precoabsurdo',
-    category: 'SaaS · Ofertas',
-    title: 'Preço Absurdo',
-    description:
-      'Ofertas e cupons do Brasil num só lugar. Ingestão automática de redes de afiliados em Node (Awin e Lomadee), agendador em cron e interface na Vercel.',
-    emoji: '💥',
-    gradient: 'from-azul via-roxo to-ciano',
-    href: 'https://www.precoabsurdo.com.br',
-    image: assetUrl('/portfolio-precoabsurdo.jpg'),
-  },
-  {
-    id: 'filipestudio',
-    category: 'Este site',
-    title: 'FilipeStudio',
-    description:
-      'Site institucional feito por mim, do design ao deploy. React + TypeScript, Lighthouse 95+, blog automatizado por GitHub Issues e CI/CD com GitHub Actions.',
-    emoji: '⚡',
-    gradient: 'from-roxo via-azul to-ciano',
-    href: 'https://filipeprodrigues.github.io/filipestudio-site/',
-    image: assetUrl('/portfolio-filipestudio.webp'),
+      'Coloco o site no ar, mostro como usá-lo e acompanho os ajustes previstos no plano.',
   },
 ]
 
@@ -250,7 +224,7 @@ export const PRICING: PricingTier[] = [
   {
     id: 'essencial',
     name: 'Essencial',
-    description: 'Pra quem tá começando a presença digital.',
+    description: 'Para apresentar a empresa e receber pedidos de orçamento em um site de até cinco páginas.',
     priceLabel: 'R$ 2.490',
     priceNote: 'a partir de',
     featured: false,
@@ -261,12 +235,12 @@ export const PRICING: PricingTier[] = [
       'SEO básico',
       'Entrega em até 15 dias',
     ],
-    ctaLabel: 'Bora conversar',
+    ctaLabel: 'Consultar plano Essencial',
   },
   {
     id: 'profissional',
     name: 'Profissional',
-    description: 'Pra quem quer leads consistentes e presença que cresce.',
+    description: 'Para empresas com vários serviços que precisam de páginas próprias e atendimento por WhatsApp.',
     priceLabel: 'Sob consulta',
     priceNote: 'orçamento',
     featured: true,
@@ -277,7 +251,7 @@ export const PRICING: PricingTier[] = [
       'Formulários e WhatsApp',
       'Suporte por 60 dias',
     ],
-    ctaLabel: 'Quero esse',
+    ctaLabel: 'Pedir proposta personalizada',
   },
 ]
 

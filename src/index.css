@@ -379,20 +379,6 @@ body {
   text-shadow: 2px 2px 0 rgba(34, 211, 238, 0.28);
 }
 
-.portfolio-card {
-  @apply overflow-hidden border-2 border-black bg-white transition-transform duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-roxo dark:border-white/30 dark:bg-ink-850;
-  box-shadow: var(--shadow-extrude-sm);
-  transform: perspective(1000px);
-}
-.portfolio-card:hover {
-  transform: perspective(1000px) rotateX(2deg) rotateY(-2.5deg) translateY(-3px);
-  box-shadow: var(--shadow-extrude);
-}
-
-.portfolio-thumb {
-  @apply relative aspect-[16/10] overflow-hidden border-b-2 border-black dark:border-white/30;
-}
-
 .metric-card {
   @apply border-2 border-black bg-white p-6 text-center dark:border-white/30 dark:bg-ink-850;
 }
@@ -640,7 +626,6 @@ body {
 .tilt-panel .pricing-card,
 .tilt-panel .pricing-featured,
 .tilt-panel .metric-card,
-.tilt-panel .portfolio-card,
 .tilt-panel .benefit-card,
 .tilt-panel .process-step,
 .tilt-panel .testimonial-card {
@@ -654,7 +639,6 @@ body {
 .tilt-panel .service-card:hover,
 .tilt-panel .benefit-card:hover,
 .tilt-panel .process-step:hover,
-.tilt-panel .portfolio-card:hover,
 .tilt-panel .metric-card:hover,
 .tilt-panel .pricing-card:hover,
 .tilt-panel .pricing-featured:hover,
@@ -666,7 +650,6 @@ body {
 .tilt-panel .service-card,
 .tilt-panel .pricing-card,
 .tilt-panel .metric-card,
-.tilt-panel .portfolio-card,
 .tilt-panel .benefit-card,
 .tilt-panel .process-step {
   border-radius: 1rem;
@@ -690,7 +673,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tilt-panel > *:hover, .portfolio-card:hover { transform: none }
+  .tilt-panel > *:hover { transform: none }
 }
 
 /* Conteúdo acima do canvas fixo */

@@ -63,12 +63,43 @@ test.describe('Home e blog', () => {
     await expect(page.locator('.story-art canvas')).toHaveCount(2)
   })
 
+  test('portfólio apresenta apenas os dois projetos publicados', async ({ page }) => {
+    await page.goto('./#portfolio')
+    const cards = page.locator('#portfolio .portfolio-card')
+    await expect(cards.locator('h3')).toHaveText(['Preço Absurdo', 'Filipe Studio'])
+    await expect(page.locator('a[href*="hora-certa"], img[src*="hora-certa"], #testimonials-title')).toHaveCount(0)
+    await expect(page.locator('#portfolio')).not.toContainText('Hora Certa')
+    await expect(page.locator('#servicos a[href="#contato"]')).toHaveCount(6)
+  })
+
+  for (const width of [390, 1440]) {
+    test('estudos de caso, acesso direto e retorno em ' + width + 'px', async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 })
+      await page.goto('./#portfolio')
+      await page.locator('#portfolio').getByRole('link', { name: /Estudo de caso/ }).first().click()
+      await expect(page).toHaveURL(/projetos\/preco-absurdo\/$/)
+      await page.reload()
+      await expect(page.locator('h1')).toHaveText('Preço Absurdo')
+      await page.getByRole('button', { name: 'Ativar modo claro' }).click()
+      await page.getByRole('link', { name: /Próximo projeto/ }).click()
+      await expect(page.locator('h1')).toHaveText('Filipe Studio')
+      await expect(page.locator('html')).toHaveClass(/light/)
+      await expect(page.locator('main figure img').first()).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+      await page.getByRole('link', { name: 'Conversar sobre meu projeto' }).click()
+      await expect(page.locator('#contato')).toBeInViewport()
+    })
+  }
+
   test('CTAs, destinos internos e links externos', async ({ page }) => {
     await home(page)
     const invalid = await page.locator('a[href]').evaluateAll(links => links.flatMap(link => {
       const href = link.getAttribute('href')!
       if (href.startsWith('#/')) return []
       if (href.startsWith('#')) return document.getElementById(href.slice(1)) ? [] : [href]
+      if (href.startsWith(new URL('projetos/', document.baseURI).pathname)) {
+        return /\/projetos\/(preco-absurdo|filipe-studio)\/$/.test(href) ? [] : [href]
+      }
       if (!/^(https:\/\/|mailto:)/.test(href)) return [href]
       return link.getAttribute('target') === '_blank' && !/noopener|noreferrer/.test(link.getAttribute('rel') || '') ? [href] : []
     }))
@@ -134,7 +165,12 @@ test.describe('Home e blog', () => {
     await expect(panels).toHaveCount(1)
   })
 
-  test('contato valida campos e prepara WhatsApp e e-mail sem enviar', async ({ page }) => {
+  test('contato valida campos e permite continuar por WhatsApp e e-mail', async ({ page }) => {
+    const submissions: string[] = []
+    await page.route('**/leads', route => {
+      submissions.push(route.request().postDataJSON().whatsapp)
+      return route.fulfill({ status: 201, headers: { 'Access-Control-Allow-Origin': '*' }, json: { stored: true } })
+    })
     await page.addInitScript(() => {
       window.open = url => {
         document.documentElement.dataset.opened = String(url)
@@ -148,16 +184,58 @@ test.describe('Home e blog', () => {
     await expect(page.locator('form [aria-invalid=true]')).toHaveCount(4)
     await expect(page.locator('html')).not.toHaveAttribute('data-opened')
     await page.locator('#name').fill('Teste Filipe')
-    await page.locator('#email').fill('teste@example.invalid')
+    await page.locator('#whatsapp').fill('31999990000')
+    await expect(page.locator('#whatsapp')).toHaveValue('(31) 99999-0000')
     await page.locator('#projectType').selectOption('landing-page')
     await page.locator('#message').fill('Projeto fictício para validação de formulário.')
     await submit.click()
     await expect(page.locator('#form-success')).toBeVisible()
     const whatsapp = await page.locator('#form-success a[href^="https://wa.me/"]').getAttribute('href')
-    await expect(page.locator('html')).toHaveAttribute('data-opened', whatsapp!)
+    if (process.env.STUDIO_VALIDATE_LEADS || submissions.length) {
+      expect(submissions).toEqual(['(31) 99999-0000'])
+      await expect(page.locator('#form-success')).toContainText('Solicitação recebida!')
+      await expect(submit).toBeDisabled()
+    } else {
+      await expect(page.locator('html')).toHaveAttribute('data-opened', whatsapp!)
+    }
     expect(new URL(whatsapp!).searchParams.get('text')).toContain('Projeto fictício')
     await expect(page.locator('#form-success a[href^="mailto:"]')).toHaveAttribute('href', /subject=.+&body=.+/)
   })
+
+  if (process.env.STUDIO_VALIDATE_LEADS) {
+    test('conversão após gravação confirmada, sem dados do formulário', async ({ page }) => {
+      const ids: string[] = []
+      await page.addInitScript(() => localStorage.setItem('studio-metrics', 'yes'))
+      await page.route('https://leads.example.invalid/leads', route => {
+        ids.push(route.request().postDataJSON().requestId)
+        const stored = ids.length > 1
+        return route.fulfill({
+          status: stored ? 201 : 200, headers: { 'Access-Control-Allow-Origin': '*' }, json: { stored },
+        })
+      })
+      await home(page)
+      const events = () => page.evaluate(() =>
+        (Reflect.get(window, 'dataLayer') ?? []).filter((row: string[]) => row[0] === 'event')
+          .map((row: string[]) => row[1]) as string[])
+      await page.locator('#name').fill('Nome fictício')
+      await page.locator('#whatsapp').fill('31999990000')
+      await page.locator('#projectType').selectOption('outro')
+      await page.locator('#message').fill('Mensagem privada de teste')
+      const submit = page.locator('#contato button[type=submit]')
+      await submit.click()
+      await expect(page.locator('#form-success')).toContainText('Não foi possível confirmar')
+      await expect(page.locator('#message')).toHaveValue('Mensagem privada de teste')
+      expect(await events()).not.toContain('generate_lead')
+      await submit.click()
+      await expect(page.locator('#form-success')).toContainText('Solicitação recebida!')
+      expect(ids[0]).toBeTruthy()
+      expect(ids).toEqual([ids[0], ids[0]])
+      expect((await events()).filter(name => ['form_start','form_error','generate_lead'].includes(name)))
+        .toEqual(['form_start','form_error','generate_lead'])
+      const data = await page.evaluate(() => JSON.stringify(Reflect.get(window,'dataLayer')))
+      expect(data).not.toMatch(/Nome fictício|99999-0000|Mensagem privada/)
+    })
+  }
 
   test('menu móvel restaura foco, navega e libera rolagem ao ampliar', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
