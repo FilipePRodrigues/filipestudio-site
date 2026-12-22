@@ -82,7 +82,7 @@ export function Footer() {
                 <a href={assetUrl('projetos/')} className="footer-link">Projetos</a>
               </li>
               <li>
-                <a href={homeLink('#contato')} className="footer-link">
+                <a data-cta-source="footer" href={homeLink('#contato')} className="footer-link">
                   Contato
                 </a>
               </li>
@@ -117,7 +117,7 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href={whatsappLink('Olá! Vim pelo site e gostaria de um orçamento.')}
+                  data-cta-source="footer" href={whatsappLink('Olá! Vim pelo site e gostaria de um orçamento.')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="footer-link inline-flex items-center gap-2"
@@ -144,7 +144,7 @@ export function Footer() {
             </a>
             .
           </p>
-          <p className="mt-3">O Google Analytics é opcional. Sua escolha recarrega a página e pode ser alterada aqui.</p>
+          <p className="mt-3">Para identificar a origem do orçamento, guardamos a página de entrada e a campanha nesta aba por até 30 minutos sem navegação. Desativar métricas interrompe essa memória entre páginas. O Google Analytics é opcional. Sua escolha recarrega a página e pode ser alterada aqui.</p>
           <div className="mt-2 flex flex-wrap gap-4">
             <button type="button" className="underline" onClick={() => metrics('yes')}>Permitir métricas</button>
             <button type="button" className="underline" onClick={() => metrics('no')}>Desativar métricas</button>

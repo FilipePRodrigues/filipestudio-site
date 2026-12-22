@@ -49,8 +49,8 @@ export default function ProjectPage({ slug }: { slug: string }) {
         </div>
         {project.results && <section><h2>Resultados</h2><p>{project.results}</p></section>}
         <section className="flex flex-wrap items-center justify-between gap-6">
-          <a className="btn-primary" href={assetUrl('#contato')}>Conversar sobre meu projeto</a>
-          {next !== project && <a href={assetUrl('projetos/' + next.slug + '/')}>Próximo projeto · {next.title} →</a>}
+          <a className="btn-primary" data-cta-source="case_study" href={assetUrl('#contato')}>Conversar sobre meu projeto</a>
+          {next !== project && <a data-interest-target={next.slug} href={assetUrl('projetos/' + next.slug + '/')}>Próximo projeto · {next.title} →</a>}
         </section>
       </main>
       <canvas className="pixel-trail" aria-hidden="true" />

@@ -23,7 +23,7 @@ export function Services() {
         <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 reveal-stagger">
           {SERVICES.map((service) => (
             <div key={service.id} className="tilt-panel reveal">
-              <article className="service-card h-full">
+              <article data-interest={service.slug} className="service-card h-full">
                 <a href={assetUrl('servicos/' + service.slug + '/')} className="block hover:underline">
                   <FeatureHeading kind="service" icon={service.icon} title={service.title} />
                 </a>
@@ -38,7 +38,7 @@ export function Services() {
                     </li>
                   ))}
                 </ul>
-                <a href="#contato" className="mt-5 inline-flex py-2 font-semibold text-[var(--accent)] hover:underline">
+                <a data-cta-source="services" href="#contato" className="mt-5 inline-flex py-2 font-semibold text-[var(--accent)] hover:underline">
                   Pedir orçamento<span className="sr-only"> para {service.title}</span> →
                 </a>
               </article>

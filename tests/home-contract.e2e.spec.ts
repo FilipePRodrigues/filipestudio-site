@@ -224,18 +224,25 @@ test.describe('Home e blog', () => {
   if (process.env.STUDIO_VALIDATE_LEADS) {
     test('conversão após gravação confirmada, sem dados do formulário', async ({ page }) => {
       const ids: string[] = []
+      const requests: Record<string,string>[] = []
       await page.addInitScript(() => localStorage.setItem('studio-metrics', 'yes'))
       await page.route('https://leads.example.invalid/leads', route => {
-        ids.push(route.request().postDataJSON().requestId)
+        const body = route.request().postDataJSON()
+        requests.push(body)
+        ids.push(body.requestId)
         const stored = ids.length > 1
         return route.fulfill({
           status: stored ? 201 : 200, headers: { 'Access-Control-Allow-Origin': '*' }, json: { stored },
         })
       })
-      await home(page)
+      await page.goto('./servicos/?utm_source=instagram&utm_campaign=teste&email=private')
+      await page.locator('a[data-cta-source="directory_end"]').click()
+      await expect(page.locator('#name')).toBeVisible()
       const events = () => page.evaluate(() =>
         (Reflect.get(window, 'dataLayer') ?? []).filter((row: string[]) => row[0] === 'event')
           .map((row: string[]) => row[1]) as string[])
+      await page.locator('#contato button[type=submit]').click()
+      expect(ids).toHaveLength(0)
       await page.locator('#name').fill('Nome fictício')
       await page.locator('#whatsapp').fill('31999990000')
       await page.locator('#projectType').selectOption('outro')
@@ -248,9 +255,14 @@ test.describe('Home e blog', () => {
       await submit.click()
       await expect(page.locator('#form-success')).toContainText('Solicitação recebida!')
       expect(ids[0]).toBeTruthy()
+      for (const request of requests) {
+        expect(request.utm_source).toBe('instagram')
+        expect(request.utm_campaign).toBe('teste')
+        expect(request.landingPage).toMatch(/\/servicos\/$/)
+      }
       expect(ids).toEqual([ids[0], ids[0]])
-      expect((await events()).filter(name => ['form_start','form_error','generate_lead'].includes(name)))
-        .toEqual(['form_start','form_error','generate_lead'])
+      expect((await events()).filter(name => ['form_start','form_error','lead_attempt','generate_lead'].includes(name)))
+        .toEqual(['form_error','form_start','lead_attempt','form_error','lead_attempt','generate_lead'])
       const data = await page.evaluate(() => JSON.stringify(Reflect.get(window,'dataLayer')))
       expect(data).not.toMatch(/Nome fictício|99999-0000|Mensagem privada/)
     })
@@ -316,4 +328,46 @@ test.describe('Home e blog', () => {
       }
     })
   }
+})
+
+test('origem dos cliques de orçamento, portfólio e WhatsApp', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('studio-metrics', 'yes'))
+  await home(page)
+  await page.locator('a[data-cta-source="floating"]').waitFor({ state: 'attached' })
+  const clicks = await page.evaluate(() => {
+    document.addEventListener('click', e => e.preventDefault(), true)
+    for (const selector of ['.btn-primary[data-cta-source="hero"]', '.btn-secondary[data-cta-source="hero"]', 'a[data-cta-source="floating"]']) {
+      document.querySelector<HTMLElement>(selector)!.click()
+    }
+    return Array.from((Reflect.get(window, 'dataLayer') ?? []) as [string,string,Record<string,string>][])
+      .filter(row => row[0] === 'event' && row[1].startsWith('click_'))
+      .map(row => [row[1], row[2].cta_source, row[2].cta_action])
+  })
+  expect(clicks).toEqual([
+    ['click_cta','hero','quote'], ['click_cta','hero','portfolio'], ['click_whatsapp','floating','whatsapp'],
+  ])
+})
+
+test('interesse por item e distinção entre lista e estudo de caso', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('studio-metrics', 'yes'))
+  const events = () => page.evaluate(() =>
+    Array.from((Reflect.get(window, 'dataLayer') ?? []) as [string,string,Record<string,string>][])
+      .filter(row => row[0] === 'event')
+      .map(row => [row[1], row[2].interest_id, row[2].cta_action].join(':')))
+  await home(page)
+  for (const [kind, id] of [['service','landing-pages'],['project','preco-absurdo'],['plan','essencial']]) {
+    const card = page.locator(`[data-interest="${id}"]`)
+    await card.scrollIntoViewIfNeeded()
+    await expect.poll(events).toContain(`view_${kind}:${id}:`)
+    await card.locator('a').first().evaluate(link => {
+      link.addEventListener('click', e => e.preventDefault(), {once:true})
+      ;(link as HTMLElement).click()
+    })
+    expect(await events()).toContain(kind === 'plan' ? 'click_cta:essencial:quote' : `click_interest:${id}:details`)
+  }
+  await page.goto('./projetos/')
+  await expect(page.locator('h1')).toBeVisible()
+  expect((await events()).some(event => event.startsWith('view_case_study:'))).toBe(false)
+  await page.locator('[data-interest="preco-absurdo"] a').click()
+  await expect.poll(events).toContain('view_case_study:preco-absurdo:')
 })

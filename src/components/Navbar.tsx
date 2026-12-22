@@ -120,7 +120,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
             {/* wrapper: `hidden` não vence o `inline-flex` do .btn-primary */}
             <span className="hidden sm:block">
-              <a href={homeLink('#contato')} data-underline-sweep className="btn-primary nav-cta px-3 py-2.5 text-[10px] sm:px-4 sm:text-[11px]">
+              <a data-cta-source="nav_desktop" href={homeLink('#contato')} data-underline-sweep className="btn-primary nav-cta px-3 py-2.5 text-[10px] sm:px-4 sm:text-[11px]">
                 Orçamento ↗
               </a>
             </span>
@@ -160,7 +160,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
             ))}
             <li>
               <a
-                href={homeLink('#contato')}
+                data-cta-source="nav_mobile" href={homeLink('#contato')}
                 className="mobile-nav-link mt-2 block border-2 border-black bg-roxo px-4 py-3 text-center font-pixel text-[11px] text-black shadow-pixel-sm"
                 onClick={closeMenu}
               >

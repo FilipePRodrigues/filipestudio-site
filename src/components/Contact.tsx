@@ -101,7 +101,7 @@ export function Contact() {
 
     if (Object.keys(nextErrors).length > 0) {
       setSubmitState('error')
-      track('form_error')
+      track('form_validation_error')
       const firstField = Object.keys(nextErrors)[0]
       document.getElementById(firstField)?.focus()
       return
@@ -119,16 +119,18 @@ export function Contact() {
       try {
         requestId.current ||= crypto.randomUUID()
         const website = new FormData(event.currentTarget).get('website')
+        track('lead_attempt')
         await saveLead({ ...form, requestId: requestId.current, website })
         started.current = false
       } catch {
         setSubmitState('error')
         setFailed(true)
         setSubmitted(true)
-        track('form_error')
+        track('form_delivery_error')
         return
       }
     } else {
+      track('form_whatsapp')
       window.open(whatsappLink(message), '_blank', 'noopener,noreferrer')
     }
     setSubmitState('success')
@@ -183,7 +185,7 @@ export function Contact() {
 
             <div className="mt-8 flex flex-wrap gap-3">
               <a
-                href={whatsappLink('Olá! Gostaria de solicitar um orçamento para um site.')}
+                data-cta-source="contact" href={whatsappLink('Olá! Gostaria de solicitar um orçamento para um site.')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-whatsapp"
@@ -405,7 +407,7 @@ export function Contact() {
                   </p>
                   <div className="mt-4 flex flex-col gap-2 sm:flex-row">
                     <a
-                      href={whatsappLink(leadMessage)}
+                      data-cta-source={failed ? 'form_error' : 'form_result'} href={whatsappLink(leadMessage)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="btn-primary"

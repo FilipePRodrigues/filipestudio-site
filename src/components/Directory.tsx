@@ -25,7 +25,7 @@ export default function Directory({path}: {path:string}) {
           <div>
             <h1>{service.title}</h1>
             <p className="max-w-2xl text-xl">{service.intro}</p>
-            <a className="btn-primary my-8" href={assetUrl('#contato')}>Pedir orçamento →</a>
+            <a className="btn-primary my-8" data-cta-source="service_intro" href={assetUrl('#contato')}>Pedir orçamento →</a>
           </div>
           <LivingScene scene={lake ? 'triatlo' : 'vendas'} alt={lake
               ? 'Lagoa da Pampulha e Igreja de São Francisco de Assis em Belo Horizonte'
@@ -42,7 +42,7 @@ export default function Directory({path}: {path:string}) {
         <section><h2>{service.question}</h2><p>{service.answer}</p></section>
       </> : catalog || path === 'projetos' ? <>
         <h1>{catalog ? 'Serviços de desenvolvimento web' : 'Projetos do Filipe Studio'}</h1>
-        {collection.map(item => <section key={item.slug}>
+        {collection.map(item => <section key={item.slug} data-interest={item.slug}>
           <h2><a href={assetUrl(path + '/' + item.slug + '/')}>{item.title} →</a></h2>
           <p>{item.description}</p>
         </section>)}
@@ -50,7 +50,7 @@ export default function Directory({path}: {path:string}) {
         <h1>Página não encontrada</h1>
         <p>O endereço pode ter mudado. Encontre o que procura nos <a className="underline" href={assetUrl('servicos/')}>serviços</a> ou no <a className="underline" href={assetUrl('blog/')}>blog</a>.</p>
       </>}
-      <a href={assetUrl('#contato')} className="btn-primary mt-8">Conversar sobre meu projeto →</a>
+      <a href={assetUrl('#contato')} data-cta-source="directory_end" className="btn-primary mt-8">Conversar sobre meu projeto →</a>
     </main>
     <canvas className="pixel-trail" aria-hidden="true" />
   </>

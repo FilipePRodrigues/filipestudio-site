@@ -1,3 +1,5 @@
+import { captureCampaign } from './attribution.ts'
+
 export const apiOrigin = import.meta.env.VITE_LEAD_API_ORIGIN || ''
 
 export function maskPhone(value: string) {
@@ -9,20 +11,18 @@ export function maskPhone(value: string) {
     (number.length > split ? '-' + number.slice(split) : '')
 }
 
-const params = new URLSearchParams(import.meta.env.SSR ? '' : location.search)
-const attribution = Object.fromEntries(['utm_source','utm_medium','utm_campaign','utm_content','utm_term']
-  .map(key => [key, (params.get(key) || '').slice(0,100)]))
+const attribution = import.meta.env.SSR ? {} : captureCampaign()
 
 export async function saveLead(payload: object) {
   const response = await fetch(apiOrigin + '/leads', {
     method: 'POST', redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer',
     headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(10000),
-    body: JSON.stringify({ ...payload, landingPage: location.pathname.slice(0,200), ...attribution }),
+    body: JSON.stringify({ ...payload, ...attribution }),
   })
   if (![200, 201].includes(response.status) || (await response.json()).stored !== true) throw new Error('Sem confirmação')
   if (response.status === 201) track('generate_lead')
 }
 
-export function track(event: 'form_start' | 'form_error' | 'generate_lead') {
+export function track(event: 'form_whatsapp' | 'form_start' | 'form_validation_error' | 'form_delivery_error' | 'lead_attempt' | 'generate_lead') {
   window.dispatchEvent(new CustomEvent('studio-event', { detail: event }))
 }

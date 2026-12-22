@@ -84,7 +84,7 @@ export function BlogPostView({ post }: { post: BlogPost }) {
           <a href={assetUrl('blog/')} className="btn-secondary">
             ← Voltar para o blog
           </a>
-          <a href={assetUrl('#contato')} className="btn-primary">
+          <a data-cta-source="article" href={assetUrl('#contato')} className="btn-primary">
             Falar sobre meu projeto
           </a>
         </div>

@@ -68,7 +68,7 @@ test('GA4 respeita recusa, DNT e GPC, mede cliques e não repete visualizações
     let observe, click, scripts = 0
     let consent = privacy.refused ? 'no' : 'yes'
     const nodes = [
-      {id:'planos'}, {matches:()=>true}, {matches:()=>false},
+      {id:'planos'}, ...['landing-pages','preco-absurdo','essencial','private','essencial'].map(interest=>({dataset:{interest}})),
     ]
     const context = createContext({
       window, navigator:privacy, localStorage:{getItem:()=>consent},
@@ -92,13 +92,71 @@ test('GA4 respeita recusa, DNT e GPC, mede cliques e não repete visualizações
     for (const link of [{hostname:'wa.me'}, {protocol:'mailto:'}, {matches:()=>true}]) {
       click({target:{closest:()=>({...link,href:'private'})}})
     }
-    for (const detail of ['form_start','form_error','unexpected']) {
+    for (const detail of ['form_start','form_validation_error','lead_attempt','form_delivery_error','unexpected']) {
       window.dispatchEvent(new CustomEvent('studio-event',{detail}))
     }
     consent='no'
     window.dispatchEvent(new CustomEvent('studio-event',{detail:'generate_lead'}))
     assert.deepEqual(window.dataLayer.filter(row=>row[0]==='event').map(row=>row[1]).join(','),
-      'page_view,view_case_study,view_pricing,view_service,view_project,click_whatsapp,click_email,click_cta,form_start,form_error')
+      'page_view,view_case_study,view_pricing,view_service,view_project,view_plan,click_whatsapp,click_email,click_cta,form_start,form_error,lead_attempt,form_error')
+    assert.deepEqual(Array.from(window.dataLayer).filter(row=>row[1]==='form_error').map(row=>row[2].error_stage),
+      ['validation','delivery'])
+    consent='yes'
+    const closest = () => ({dataset:{interest:'essencial'}})
+    click({target:{closest:()=>({closest,hash:'#contato',dataset:{ctaSource:'pricing'}})}})
+    assert.equal(window.dataLayer.at(-1)[2].interest_id,'essencial')
+    click({target:{closest:()=>({matches:()=>false,dataset:{interestTarget:'preco-absurdo'}})}})
+    assert.equal(window.dataLayer.at(-1)[1],'click_interest')
+    assert.equal(window.dataLayer.at(-1)[2].interest_type,'project')
+    for (const [ctaSource,hash,hostname] of [
+      ['nav_mobile','#contato',''], ['hero','#portfolio',''], ['floating','','wa.me'], ['private','','wa.me'],
+    ]) {
+      click({target:{closest:()=>({dataset:{ctaSource},hash,hostname,matches:()=>true})}})
+    }
+    window.dispatchEvent(new CustomEvent('studio-event',{detail:'form_whatsapp'}))
+    assert.deepEqual(Array.from(window.dataLayer.slice(-5)).map(row=>[row[1],row[2].cta_source,row[2].cta_action]), [
+      ['click_cta','nav_mobile','quote'], ['click_cta','hero','portfolio'],
+      ['click_whatsapp','floating','whatsapp'], ['click_whatsapp','other','whatsapp'],
+      ['click_whatsapp','form_submit','whatsapp'],
+    ])
     assert.doesNotMatch(JSON.stringify(window.dataLayer),/private/)
   }
+})
+
+test('campanha acompanha a navegação, expira e respeita a desativação', async () => {
+  const bundle = await build({
+    configFile:false, logLevel:'error',
+    build:{write:false, lib:{entry:'src/lib/attribution.ts', name:'source', formats:['iife']}},
+  })
+  let now = 1, saved = '', consent = 'yes'
+  const context = createContext({
+    URLSearchParams, navigator:{}, Date:{now:()=>now},
+    localStorage:{getItem:()=>consent},
+    sessionStorage:{getItem:()=>saved, setItem:(_,value)=>{saved=value}, removeItem:()=>{saved=''}},
+  })
+  runInContext((Array.isArray(bundle) ? bundle[0] : bundle).output[0].code, context)
+  const visit = path => {
+    context.location = new URL(path,origin)
+    return context.source.captureCampaign()
+  }
+  visit('/servicos/?utm_source=instagram&utm_campaign=teste&utm_medium=social&email=private')
+  const home = visit('/#contato')
+  assert.equal(home.landingPage,'/servicos/')
+  assert.equal(home.utm_source,'instagram')
+  assert.equal(home.utm_campaign,'teste')
+  assert.doesNotMatch(saved,/private|#contato/)
+  visit('/blog/?utm_source=google')
+  assert.equal(visit('/').utm_medium,'')
+  assert.equal(visit('/').utm_source,'google')
+  now += 1800000
+  assert.equal(visit('/').utm_source,'')
+  visit('/?utm_source=teste')
+  consent='no'
+  assert.equal(visit('/').utm_source,'')
+  assert.equal(saved,'')
+  consent='yes'
+  saved='invalid'
+  assert.equal(visit('/').landingPage,'/')
+  context.sessionStorage=null
+  assert.equal(visit('/?utm_source=teste%00').utm_source,'teste')
 })
