@@ -87,8 +87,24 @@ PR #17 integrada à main em 8fdea0c, a partir de c130c11. GitHub Pages #58 (5094
 
 Validação prévia no Mac com Playwright 24/24, API e GA simulados. Lighthouse 100 nos quatro indicadores nos dois perfis. Conferir DebugView e medição automática na conta GA4. Git local continua em base antiga por bloqueio de fetch. Sincronizar antes da próxima edição e preservar arquivos locais.
 
-## Fase 4 — SEO e aquisição orgânica validados localmente
+## Fase 4 — SEO e aquisição orgânica publicados
 
-Base publicada confirmada pelo GitHub em 8fdea0c. Fetch local ainda bloqueado por EPERM. Trabalho isolado em feat/seo-and-organic-growth e arquivos replicados no diretório original, sem commit ou deploy. O build pré-renderiza 14 páginas e uma 404. Blog com rotas diretas e compatibilidade com os links antigos, seis serviços e duas coleções. [Plano editorial e domínio](seo.md). Sem novos artigos, alterações de DNS ou dependências.
+Base publicada confirmada pelo GitHub em 8fdea0c. Fetch local ainda bloqueado por EPERM. Trabalho isolado em feat/seo-and-organic-growth e arquivos replicados no diretório original, antes da publicação. O build pré-renderiza 14 páginas e uma 404. Blog com rotas diretas e compatibilidade com os links antigos, seis serviços e duas coleções. [Plano editorial e domínio](seo.md). Sem novos artigos, alterações de DNS ou dependências.
 
-Lint, TypeScript, 16 testes gerais, um de PostgreSQL, build com origem do Render e verificação dos arquivos passaram. Domínio fictício testado separadamente. Validação local no Mac em 21 de dezembro às 23h01 com 26 de 26 testes Playwright aprovados. Conferidas capturas da Home no celular e do portfólio no desktop. Lighthouse da Home com 100 em desempenho, acessibilidade, boas práticas e SEO nos dois perfis. LCP de 0,9 s no celular e 0,6 s no desktop. CLS zero em ambos. Antes da publicação reconferir o diff contra a main remota e manter fora materiais locais. Search Console e domínio próprio dependem de configuração externa.
+Lint, TypeScript, 16 testes gerais, um de PostgreSQL, build com origem do Render e verificação dos arquivos passaram. Domínio fictício testado separadamente. Validação local no Mac em 21 de dezembro às 23h01 com 26 de 26 testes Playwright aprovados. Conferidas capturas da Home no celular e do portfólio no desktop. Lighthouse da Home com 100 em desempenho, acessibilidade, boas práticas e SEO nos dois perfis. LCP de 0,9 s no celular e 0,6 s no desktop. CLS zero em ambos. PR #18 integrada à main em 99127d6 pelo GitHub, com 37 arquivos conferidos. Deploy Pages #59 concluído com sucesso. Home, blog, serviços e projetos verificados no navegador em produção. Git local ainda sem sincronização com a main publicada. Search Console e domínio próprio dependem de configuração externa.
+
+## Fase 5 — Analytics
+
+5.1 concluída. HEAD de feat/analytics-conversoes, main local, origin/main e GitHub conferidos em 99127d6. Originais em generated_images preservados.
+
+5.2 auditada no código. Tag condicionada à permissão, DNT e GPC. A API registra generate_lead apenas para 201 com stored verdadeiro. Atribuição UTM limitada à página do envio. Recebimento no GA4 ainda não verificado.
+
+5.3 local. click_cta distingue quote e portfolio via cta_action. click_whatsapp mede intenção, inclusive abertura pelo formulário sem API. cta_source identifica a posição com valores predefinidos. Lint, build e 16 testes passaram. Playwright não iniciou Chromium nem Chrome nesta sessão. Teste “origem dos cliques” aprovado no Mac pelo responsável. Conferência no GA4 pendente. Sem publicação.
+
+5.4 local. lead_attempt registra cada tentativa válida de envio à API. form_error usa error_stage validation ou delivery. generate_lead permanece exclusivo de criação confirmada. Lint, 16 testes e build aprovados. Chromium bloqueado na inicialização pelo macOS. Relatório do Mac confirmado com 1/1 aprovado na API simulada. Sem publicação.
+
+5.5 local. A última campanha UTM substitui integralmente a anterior na aba. A página de entrada e os cinco parâmetros acompanham o orçamento, sem consulta completa ou fragmento. Após 30 minutos sem navegação a próxima página inicia nova atribuição. Recusa, DNT e GPC desativam a persistência entre páginas. Lint, 17 testes, build e verificação estática passaram. Teste de conversão ampliado para navegar de serviços à Home com campanha simulada. Teste ampliado aprovado no Mac pelo responsável. Sem publicação.
+
+5.6 local. interest_type e interest_id identificam seis serviços, dois projetos e dois planos. Visualizações por item uma vez por página. click_interest diferencia detalhes e visita externa. click_cta associa o orçamento ao item. A lista de projetos deixa de gerar view_case_study. Lint, 17 testes, build e páginas estáticas aprovados. Relatório Playwright “interesse por item” confirmado no Mac com 1/1 aprovado. Sem publicação.
+
+5.7 local. [Guia de métricas](analytics.md) e README atualizados. Lint, 17 testes, teste do adaptador PostgreSQL, build, SEO e prévia passaram. Validação consolidada no Mac em 22/12/2026 às 10h54 aprovada. Playwright 28/28, sem testes ignorados ou instáveis. Lighthouse da Home local com 100 em desempenho, acessibilidade, boas práticas e SEO nos dois perfis. LCP de 0,9 s no celular e 0,7 s no desktop, CLS zero. Pendente autorização para publicação e conferência dos eventos no painel GA4. Manter generated_images fora da PR.

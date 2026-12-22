@@ -27,7 +27,7 @@ Design moderno, performance e conversão — do primeiro clique ao fechamento.
 - 📝 **Blog** com publicação automatizada por GitHub Issues
 - 🌙 Tema claro/escuro
 - 🚀 Deploy automático no **GitHub Pages**
-- 📊 **Google Analytics** + **Search Console** integrados
+- 📊 [Google Analytics e métricas comerciais](docs/analytics.md)
 
 ---
 

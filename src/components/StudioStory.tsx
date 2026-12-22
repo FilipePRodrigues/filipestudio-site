@@ -32,7 +32,7 @@ export function StudioStory({ scene }: { scene: keyof typeof stories }) {
           <span className="pixel-label">{story.label}</span>
           <h2 id={scene + '-title'}>{story.title} <em>{story.emphasis}</em></h2>
           <p>{story.body}</p>
-          <a href={story.link}>{story.action} <ArrowRight /></a>
+          <a data-cta-source="story" href={story.link}>{story.action} <ArrowRight /></a>
         </div>
         <LivingScene scene={scene} alt={story.alt} />
       </div>

@@ -4,7 +4,7 @@ import { WhatsAppIcon } from './icons.tsx'
 export function FloatingWhatsApp() {
   return (
     <a
-      href={whatsappLink('Olá! Vim pelo site e gostaria de um orçamento.')}
+      data-cta-source="floating" href={whatsappLink('Olá! Vim pelo site e gostaria de um orçamento.')}
       target="_blank"
       rel="noopener noreferrer"
       className="floating-whatsapp"

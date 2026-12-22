@@ -17,7 +17,7 @@ export function Portfolio() {
             const cover = project.gallery[0]
             const path = assetUrl('projetos/' + project.slug + '/')
             return (
-              <article className="portfolio-card reveal" key={project.slug}>
+              <article data-interest={project.slug} className="portfolio-card reveal" key={project.slug}>
                 <a href={path} className="project-cover" aria-label={'Conhecer ' + project.title}>
                   <img src={assetUrl(cover.file)} width={cover.width} height={cover.height} alt={cover.alt} loading="lazy" decoding="async" />
                 </a>

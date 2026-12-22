@@ -20,7 +20,7 @@ export function Pricing() {
         <div className="mt-16 grid gap-6 lg:grid-cols-2 reveal-stagger">
           {PRICING.map((tier) => (
             <div key={tier.id} className="tilt-panel reveal">
-              <article className={`pricing-card h-full ${tier.featured ? 'pricing-featured' : ''}`}>
+              <article data-interest={tier.id} className={`pricing-card h-full ${tier.featured ? 'pricing-featured' : ''}`}>
                 {tier.featured ? (
                   <div className="absolute left-1/2 top-4 z-10 -translate-x-1/2">
                     <div className="inline-flex items-center border-2 border-black bg-ciano px-4 py-1.5 font-pixel text-[10px] uppercase tracking-wider text-black shadow-pixel">
@@ -67,7 +67,7 @@ export function Pricing() {
                   ))}
                 </ul>
                 <a
-                  href="#contato"
+                  data-cta-source="pricing" href="#contato"
                   className={`mt-8 w-full ${tier.featured ? 'btn-primary' : 'btn-secondary'}`}
                 >
                   {tier.ctaLabel}
