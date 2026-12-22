@@ -1,3 +1,4 @@
+import { assetUrl } from '../../lib/asset.ts'
 import { useScrollReveal } from '../../hooks/useScrollReveal.ts'
 import { getBlogPosts } from '../../lib/blog.ts'
 
@@ -42,14 +43,14 @@ export function BlogIndex() {
             {posts.map((post) => (
               <a
                 key={post.slug}
-                href={`#/blog/${post.slug}`}
+                href={assetUrl('blog/' + post.slug + '/')}
                 className="portfolio-card reveal group flex flex-col"
               >
                 <div className="portfolio-thumb bg-gradient-to-br from-roxo via-azul to-ciano">
                   {post.cover ? (
                     <img
                       src={post.cover}
-                      alt=""
+                      alt={`Capa de ${post.title}`}
                       width={800}
                       height={500}
                       className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -57,7 +58,7 @@ export function BlogIndex() {
                     />
                   ) : null}
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink-950/80 to-transparent p-4">
-                    <p className="text-xs font-medium text-white/90">{formatDate(post.date)}</p>
+                    <p className="text-xs font-medium text-white/90">{formatDate(post.date)} · {post.minutes} min de leitura</p>
                   </div>
                 </div>
                 <div className="flex flex-1 flex-col p-5">
@@ -91,7 +92,7 @@ export function BlogIndex() {
         )}
 
         <div className="mt-12 text-center">
-          <a href="#/" className="btn-secondary">
+          <a href={assetUrl('')} className="btn-secondary">
             ← Voltar para o início
           </a>
         </div>

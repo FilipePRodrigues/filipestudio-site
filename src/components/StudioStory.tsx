@@ -1,3 +1,4 @@
+import { assetUrl } from '../lib/asset.ts'
 import { LivingScene } from './LivingScene.tsx'
 import { ArrowRight } from './icons.tsx'
 
@@ -16,7 +17,7 @@ const stories = {
     title: 'Entre um treino',
     emphasis: 'e outro.',
     body: 'Moro em BH e sou triatleta amador. Na piscina, na bike e na corrida, aprendi a prestar atenção nos pequenos ajustes. No estúdio, faço o mesmo quando testo seu site no celular e percorro o caminho que seu cliente vai fazer.',
-    link: '#/blog/constancia',
+    link: assetUrl('blog/constancia/'),
     action: 'Ler sobre treino e constância',
     alt: 'Igreja de São Francisco de Assis à margem da Lagoa da Pampulha, em Belo Horizonte.',
   },

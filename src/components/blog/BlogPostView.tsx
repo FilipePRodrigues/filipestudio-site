@@ -1,5 +1,6 @@
+import { assetUrl } from '../../lib/asset.ts'
 import { useEffect, useMemo } from 'react'
-import { getBlogPost } from '../../lib/blog.ts'
+import { getBlogPost, getBlogPosts } from '../../lib/blog.ts'
 import { SITE_META } from '../../lib/siteMeta.ts'
 import { setPageMeta } from '../../lib/seo.ts'
 import { renderMarkdown } from '../../lib/markdown.ts'
@@ -23,8 +24,8 @@ export function BlogArticle({ slug }: { slug: string }) {
     setPageMeta({
       title: `${post.title} — FilipeStudio`,
       description: post.excerpt || `Post de ${post.title} no blog do FilipeStudio.`,
-      url: `${SITE_META.url}#/blog/${post.slug}`,
-      image: post.cover,
+      url: `${SITE_META.url}blog/${post.slug}/`,
+      image: post.cover ? new URL(post.cover, SITE_META.url).href : SITE_META.image,
       type: 'article',
     })
   }, [post])
@@ -38,7 +39,7 @@ export function BlogPostView({ post }: { post: BlogPost }) {
     <article className="relative py-20 sm:py-28">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <a
-          href="#/blog"
+          href={assetUrl('blog/')}
           className="inline-flex items-center gap-2 text-sm font-semibold text-ciano"
         >
           ← Todos os posts
@@ -54,7 +55,7 @@ export function BlogPostView({ post }: { post: BlogPost }) {
             {post.title}
           </h1>
           <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">
-            {formatDate(post.date)}
+            {post.author} · {post.category} · {formatDate(post.date)} · {post.minutes} min de leitura
             {post.excerpt ? ` · ${post.excerpt}` : ''}
           </p>
         </header>
@@ -62,24 +63,29 @@ export function BlogPostView({ post }: { post: BlogPost }) {
         {post.cover ? (
           <img
             src={post.cover}
-            alt=""
+            alt={`Capa de ${post.title}`}
             width={800}
             height={500}
             className="mt-8 w-full border-2 border-black object-cover shadow-pixel dark:border-white/30"
           />
         ) : null}
 
-        <div
-          className="prose-blog mt-10"
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
+        {import.meta.env.SSR ? <div className="prose-blog mt-10">
+          {post.body.trim().split(/\n\s*\n/).map((block,i) => block.startsWith('## ')
+            ? <h2 key={i}>{block.slice(3)}</h2> : <p key={i}>{block.replace(/\*\*/g,'')}</p>)}
+        </div> : <div className="prose-blog mt-10" dangerouslySetInnerHTML={{ __html: html }} />}
+        <aside className="mt-10">
+          <h2 className="text-xl font-semibold">Continue lendo</h2>
+          {getBlogPosts().filter(item => item.slug !== post.slug).slice(0,2).map(item =>
+            <a key={item.slug} className="mt-3 block underline" href={assetUrl('blog/' + item.slug + '/')}>{item.title}</a>)}
+        </aside>
 
         <div className="mt-12 flex flex-wrap gap-3">
-          <a href="#/blog" className="btn-secondary">
+          <a href={assetUrl('blog/')} className="btn-secondary">
             ← Voltar para o blog
           </a>
-          <a href="#/" className="btn-primary">
-            Conhecer o FilipeStudio
+          <a href={assetUrl('#contato')} className="btn-primary">
+            Falar sobre meu projeto
           </a>
         </div>
       </div>
@@ -98,7 +104,7 @@ export function BlogPostNotFound({ slug }: { slug: string }) {
         <p className="mt-3 text-slate-600 dark:text-slate-300">
           Não achei o post <code className="text-ciano">{slug}</code>.
         </p>
-        <a href="#/blog" className="btn-primary mt-8">
+        <a href={assetUrl('blog/')} className="btn-primary mt-8">
           Ver todos os posts
         </a>
       </div>

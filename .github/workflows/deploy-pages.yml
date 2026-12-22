@@ -41,8 +41,12 @@ jobs:
 
       - name: Build
         env:
+          VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
           VITE_LEAD_API_ORIGIN: ${{ vars.VITE_LEAD_API_ORIGIN || 'https://filipestudio-leads.onrender.com' }}
         run: npm run build
+
+      - name: Verify static pages
+        run: node scripts/check-pages.mjs
 
       - name: Setup Pages
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5

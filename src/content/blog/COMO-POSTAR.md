@@ -66,7 +66,7 @@ git commit -m "blog: novo post meu-post"
 git push
 ```
 
-Em alguns minutos o post aparece em `#/blog` do site.
+Em alguns minutos o post aparece em `blog/` do site.
 
 ## 4. Atalho pelo celular
 
@@ -84,6 +84,6 @@ Cole o Markdown, anexe imagens em `public/blog/...`, e faça o commit direto em 
 4. Clique em **Submit new issue**
 
 A Action converte automaticamente em post e publica.
-Em ~2 minutos o post aparece em `#/blog` do site.
+Em ~2 minutos o post aparece em `blog/` do site.
 
 > A Issue recebe um comentário de confirmação quando o post é publicado.

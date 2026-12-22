@@ -1,3 +1,4 @@
+import { SITE_META } from '../lib/siteMeta.ts'
 export interface Project {
   slug: string
   title: string
@@ -42,7 +43,7 @@ export const projects: Project[] = [
     year: 2026,
     description: 'Meu próprio site reúne trabalhos, serviços e planos para que você possa avaliar uma proposta antes de pedir um orçamento.',
     technologies: ['React', 'TypeScript', 'Vite', 'Tailwind CSS'],
-    href: 'https://filipeprodrigues.github.io/filipestudio-site/',
+    href: SITE_META.url,
     gallery: [{ file: 'portfolio-filipestudio.webp', width: 1280, height: 800, alt: 'Versão anterior da página inicial do Filipe Studio' }],
     context: 'Como desenvolvedor e vendedor em Belo Horizonte, queria mostrar meu trabalho e responder às perguntas que recebo antes de um orçamento.',
     challenge: 'As ilustrações e a abertura animada fazem parte da identidade do estúdio. No celular, a abertura atrasava a leitura do título principal.',

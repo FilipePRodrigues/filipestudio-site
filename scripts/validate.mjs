@@ -31,6 +31,7 @@ try {
     VITE_LEAD_API_ORIGIN: 'https://leads.example.invalid',
     VITE_GA_ID: 'G-TEST',
   })) {
+    await run('SEO', 'node', ['scripts/check-pages.mjs', outDir])
     server = await preview({
       build: { outDir },
       preview: { host: '127.0.0.1', port: 4174, strictPort: false, open: false },
