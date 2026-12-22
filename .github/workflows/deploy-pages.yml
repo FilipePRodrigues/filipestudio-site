@@ -41,7 +41,7 @@ jobs:
 
       - name: Build
         env:
-          VITE_LEAD_API_ORIGIN: ${{ vars.VITE_LEAD_API_ORIGIN }}
+          VITE_LEAD_API_ORIGIN: ${{ vars.VITE_LEAD_API_ORIGIN || 'https://filipestudio-leads.onrender.com' }}
         run: npm run build
 
       - name: Setup Pages

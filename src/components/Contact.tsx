@@ -119,8 +119,8 @@ export function Contact() {
       try {
         requestId.current ||= crypto.randomUUID()
         const website = new FormData(event.currentTarget).get('website')
-        const created = await saveLead({ ...form, requestId: requestId.current, website })
-        if (created) track('generate_lead')
+        await saveLead({ ...form, requestId: requestId.current, website })
+        started.current = false
       } catch {
         setSubmitState('error')
         setFailed(true)

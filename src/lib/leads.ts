@@ -19,8 +19,8 @@ export async function saveLead(payload: object) {
     headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(10000),
     body: JSON.stringify({ ...payload, landingPage: location.pathname.slice(0,200), ...attribution }),
   })
-  if (!response.ok || (await response.json()).stored !== true) throw new Error('Sem confirmação')
-  return response.status === 201
+  if (![200, 201].includes(response.status) || (await response.json()).stored !== true) throw new Error('Sem confirmação')
+  if (response.status === 201) track('generate_lead')
 }
 
 export function track(event: 'form_start' | 'form_error' | 'generate_lead') {

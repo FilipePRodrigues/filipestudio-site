@@ -165,7 +165,7 @@ test.describe('Home e blog', () => {
     await expect(panels).toHaveCount(1)
   })
 
-  test('contato valida campos e prepara WhatsApp e e-mail sem enviar', async ({ page }) => {
+  test('contato valida campos e permite continuar por WhatsApp e e-mail', async ({ page }) => {
     const submissions: string[] = []
     await page.route('**/leads', route => {
       submissions.push(route.request().postDataJSON().whatsapp)
@@ -191,7 +191,7 @@ test.describe('Home e blog', () => {
     await submit.click()
     await expect(page.locator('#form-success')).toBeVisible()
     const whatsapp = await page.locator('#form-success a[href^="https://wa.me/"]').getAttribute('href')
-    if (submissions.length) {
+    if (process.env.STUDIO_VALIDATE_LEADS || submissions.length) {
       expect(submissions).toEqual(['(31) 99999-0000'])
       await expect(page.locator('#form-success')).toContainText('Solicitação recebida!')
       await expect(submit).toBeDisabled()
@@ -201,6 +201,41 @@ test.describe('Home e blog', () => {
     expect(new URL(whatsapp!).searchParams.get('text')).toContain('Projeto fictício')
     await expect(page.locator('#form-success a[href^="mailto:"]')).toHaveAttribute('href', /subject=.+&body=.+/)
   })
+
+  if (process.env.STUDIO_VALIDATE_LEADS) {
+    test('conversão após gravação confirmada, sem dados do formulário', async ({ page }) => {
+      const ids: string[] = []
+      await page.addInitScript(() => localStorage.setItem('studio-metrics', 'yes'))
+      await page.route('https://leads.example.invalid/leads', route => {
+        ids.push(route.request().postDataJSON().requestId)
+        const stored = ids.length > 1
+        return route.fulfill({
+          status: stored ? 201 : 200, headers: { 'Access-Control-Allow-Origin': '*' }, json: { stored },
+        })
+      })
+      await home(page)
+      const events = () => page.evaluate(() =>
+        (Reflect.get(window, 'dataLayer') ?? []).filter((row: string[]) => row[0] === 'event')
+          .map((row: string[]) => row[1]) as string[])
+      await page.locator('#name').fill('Nome fictício')
+      await page.locator('#whatsapp').fill('31999990000')
+      await page.locator('#projectType').selectOption('outro')
+      await page.locator('#message').fill('Mensagem privada de teste')
+      const submit = page.locator('#contato button[type=submit]')
+      await submit.click()
+      await expect(page.locator('#form-success')).toContainText('Não foi possível confirmar')
+      await expect(page.locator('#message')).toHaveValue('Mensagem privada de teste')
+      expect(await events()).not.toContain('generate_lead')
+      await submit.click()
+      await expect(page.locator('#form-success')).toContainText('Solicitação recebida!')
+      expect(ids[0]).toBeTruthy()
+      expect(ids).toEqual([ids[0], ids[0]])
+      expect((await events()).filter(name => ['form_start','form_error','generate_lead'].includes(name)))
+        .toEqual(['form_start','form_error','generate_lead'])
+      const data = await page.evaluate(() => JSON.stringify(Reflect.get(window,'dataLayer')))
+      expect(data).not.toMatch(/Nome fictício|99999-0000|Mensagem privada/)
+    })
+  }
 
   test('menu móvel restaura foco, navega e libera rolagem ao ampliar', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
