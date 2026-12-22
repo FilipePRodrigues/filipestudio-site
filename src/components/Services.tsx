@@ -14,8 +14,7 @@ export function Services() {
             O que eu faço por você
           </h2>
           <p className="mt-4 text-lg text-slate-600 dark:text-slate-300">
-            Do conceito ao deploy — e depois também. Cada projeto pensado pra gerar
-            autoridade, leads e vendas de verdade.
+            Você quer divulgar uma oferta, apresentar sua empresa ou melhorar o site que já tem?
           </p>
         </div>
 
@@ -35,6 +34,9 @@ export function Services() {
                     </li>
                   ))}
                 </ul>
+                <a href="#contato" className="mt-5 inline-flex py-2 font-semibold text-[var(--accent)] hover:underline">
+                  Pedir orçamento<span className="sr-only"> para {service.title}</span> →
+                </a>
               </article>
             </div>
           ))}

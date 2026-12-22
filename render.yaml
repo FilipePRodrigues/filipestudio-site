@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: filipestudio-leads
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: SITE_ORIGIN
+        value: https://filipeprodrigues.github.io
+      - key: DATABASE_URL
+        sync: false

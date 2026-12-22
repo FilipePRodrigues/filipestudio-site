@@ -62,3 +62,10 @@ FP_Tech_Itens_Icones_E_Logos*
 # Playwright artifacts (FS-024 · quick win higiene de gate)
 playwright-report/
 test-results/
+
+# Materiais de projetos ainda não lançados
+/drafts/
+
+.env
+.env.*
+*.sqlite*

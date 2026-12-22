@@ -36,7 +36,12 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Test PostgreSQL locally
+        run: npm ci --prefix server && npm test --prefix server
+
       - name: Build
+        env:
+          VITE_LEAD_API_ORIGIN: ${{ vars.VITE_LEAD_API_ORIGIN }}
         run: npm run build
 
       - name: Setup Pages

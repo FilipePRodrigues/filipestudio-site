@@ -6,8 +6,8 @@ A base visual aprovada é a revisão 8352857. O ponto de entrada é src/main.tsx
 
 - BrandIntro apresenta a marca no acesso direto, com opção de pular. Hero usa Sculpture. O rastro de pixels é controlado por useMouseParallax.
 - Services e Benefits usam PixelIcon. Benefits inclui a cena de vendas. StudioStory combina o texto com LivingScene nas duas ilustrações. As cenas usam WebP de 720 ou 1260 px com JPG de reserva. Preserve a proporção 3:2 e as coordenadas de animação de 1260 × 840.
-- Process usa quatro cartões. Portfolio exibe os projetos de src/data/content.ts. Pricing mantém as ofertas dessa mesma fonte.
-- A cena da Pampulha precede PixelGallery. FAQ e Contact encerram a Home. O formulário prepara a mensagem para WhatsApp ou e-mail e não persiste contatos.
+- Process usa quatro cartões. Portfolio usa src/data/projects.ts. ProjectPage exibe cada estudo em projetos/<slug>/ com HTML gerado por scripts/project-pages.ts. Testimonials fica oculto sem depoimentos aprovados. Pricing mantém as ofertas de src/data/content.ts.
+- A cena da Pampulha precede PixelGallery. FAQ e Contact encerram a Home. O formulário registra contatos quando a API está configurada. Sem API mantém WhatsApp e e-mail. Consulte [Captação](leads.md).
 - BlogIndex e BlogPostView são carregados sob demanda. Mantenha as rotas #/blog e #/blog/constancia acessíveis.
 
 ## Verificação manual
