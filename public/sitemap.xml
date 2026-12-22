@@ -1,27 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://filipeprodrigues.github.io/filipestudio-site/</loc>
-    <lastmod>2026-10-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://filipeprodrigues.github.io/filipestudio-site/#/blog</loc>
-    <lastmod>2026-10-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://filipeprodrigues.github.io/filipestudio-site/#/blog/boas-vindas</loc>
-    <lastmod>2026-10-14</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://filipeprodrigues.github.io/filipestudio-site/#/blog/constancia</loc>
-    <lastmod>2026-10-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
+<url><loc>https://filipeprodrigues.github.io/filipestudio-site/</loc></url>
+<url><loc>https://filipeprodrigues.github.io/filipestudio-site/blog/</loc></url>
+<url><loc>https://filipeprodrigues.github.io/filipestudio-site/blog/boas-vindas/</loc></url>
+<url><loc>https://filipeprodrigues.github.io/filipestudio-site/blog/constancia/</loc></url>
+<url><loc>https://filipeprodrigues.github.io/filipestudio-site/projetos/preco-absurdo/</loc></url>
+<url><loc>https://filipeprodrigues.github.io/filipestudio-site/projetos/filipe-studio/</loc></url>
+<url><loc>https://filipeprodrigues.github.io/filipestudio-site/servicos/sites-institucionais/</loc></url>
+<url><loc>https://filipeprodrigues.github.io/filipestudio-site/servicos/landing-pages/</loc></url>
+<url><loc>https://filipeprodrigues.github.io/filipestudio-site/servicos/one-page/</loc></url>
+<url><loc>https://filipeprodrigues.github.io/filipestudio-site/servicos/redesign/</loc></url>
+<url><loc>https://filipeprodrigues.github.io/filipestudio-site/servicos/seo-tecnico/</loc></url>
+<url><loc>https://filipeprodrigues.github.io/filipestudio-site/servicos/manutencao/</loc></url>
+<url><loc>https://filipeprodrigues.github.io/filipestudio-site/servicos/</loc></url>
+<url><loc>https://filipeprodrigues.github.io/filipestudio-site/projetos/</loc></url>
 </urlset>

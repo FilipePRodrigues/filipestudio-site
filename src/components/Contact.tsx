@@ -216,7 +216,7 @@ export function Contact() {
                 <span className="sr-only">asterisco</span> são obrigatórios.
               </p>
 
-              <fieldset disabled={submitState === 'loading'} className="mt-6 min-w-0 space-y-5">
+              <fieldset disabled={import.meta.env.SSR || submitState === 'loading'} className="mt-6 min-w-0 space-y-5">
                 <input hidden name="website" autoComplete="off" tabIndex={-1} />
                 <div>
                   <label htmlFor="name" className="form-label">
@@ -360,7 +360,7 @@ export function Contact() {
               <button
                 type="submit"
                 className={`btn-primary mt-6 w-full ${submitState === 'error' ? 'form-shake' : ''}`}
-                disabled={submitState === 'loading' || Boolean(apiOrigin && submitted && !failed)}
+                disabled={import.meta.env.SSR || submitState === 'loading' || Boolean(apiOrigin && submitted && !failed)}
                 aria-busy={submitState === 'loading'}
               >
                 {submitState === 'loading' ? (

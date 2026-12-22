@@ -95,10 +95,11 @@ test.describe('Home e blog', () => {
     await home(page)
     const invalid = await page.locator('a[href]').evaluateAll(links => links.flatMap(link => {
       const href = link.getAttribute('href')!
-      if (href.startsWith('#/')) return []
+      if (href.startsWith('#/')) return [href]
       if (href.startsWith('#')) return document.getElementById(href.slice(1)) ? [] : [href]
-      if (href.startsWith(new URL('projetos/', document.baseURI).pathname)) {
-        return /\/projetos\/(preco-absurdo|filipe-studio)\/$/.test(href) ? [] : [href]
+      const base = new URL('./', document.baseURI).pathname
+      if (href.startsWith(base)) {
+        return /^(?:blog(?:\/constancia)?|projetos(?:\/(?:preco-absurdo|filipe-studio))?|servicos(?:\/[a-z-]+)?)\/$/.test(href.slice(base.length)) ? [] : [href]
       }
       if (!/^(https:\/\/|mailto:)/.test(href)) return [href]
       return link.getAttribute('target') === '_blank' && !/noopener|noreferrer/.test(link.getAttribute('rel') || '') ? [href] : []
@@ -115,19 +116,37 @@ test.describe('Home e blog', () => {
 
   test('blog, atalho de teclado, artigo, retorno e artigo inexistente', async ({ page }) => {
     await home(page)
-    await page.locator('header nav a[href="#/blog"]').click()
+    await page.locator('header nav a[href$="/blog/"]').click()
     await expect(page.locator('main h1')).toContainText('Histórias')
     await page.locator('.skip-link').press('Enter')
     await expect(page.locator('main')).toBeFocused()
-    await expect(page).toHaveURL(/#\/blog$/)
-    await page.locator('main a[href="#/blog/constancia"]').click()
+    await expect(page).toHaveURL(/\/blog\/$/)
+    await page.locator('main a[href$="/blog/constancia/"]').click()
     await expect(page.locator('main h1')).toContainText('constância')
     await expect(page).toHaveTitle(/constância/)
-    await page.locator('header a[href="#topo"]').click()
+    await page.locator('header a[href$="#topo"]').click()
     await expect(page.locator('#hero-title')).toBeVisible()
+    await page.goto('./#/blog/constancia')
+    await expect(page).toHaveURL(/\/blog\/constancia\/$/)
+    await page.reload()
+    await expect(page.locator('main h1')).toContainText('constância')
     await page.goto('./#/blog/inexistente-teste')
     await expect(page.locator('main')).toContainText(/não encontrad/i)
   })
+
+  for (const width of [390, 1440]) {
+    test('serviços, acesso direto e orçamento em ' + width + 'px', async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 })
+      await home(page)
+      await page.locator('#servicos a[href$="/servicos/landing-pages/"]').click()
+      await page.reload()
+      await expect(page.locator('main h1')).toContainText('Landing pages')
+      await expect(page.locator('.service-intro img')).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+      await page.locator('main a[href$="#contato"]').first().click()
+      await expect(page.locator('#contato')).toBeInViewport()
+    })
+  }
 
   test('tema persiste ao recarregar e volta ao escuro', async ({ page }) => {
     await home(page)

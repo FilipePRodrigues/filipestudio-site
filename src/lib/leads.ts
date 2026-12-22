@@ -9,7 +9,7 @@ export function maskPhone(value: string) {
     (number.length > split ? '-' + number.slice(split) : '')
 }
 
-const params = new URLSearchParams(location.search)
+const params = new URLSearchParams(import.meta.env.SSR ? '' : location.search)
 const attribution = Object.fromEntries(['utm_source','utm_medium','utm_campaign','utm_content','utm_term']
   .map(key => [key, (params.get(key) || '').slice(0,100)]))
 

@@ -4,6 +4,9 @@ export interface BlogPost {
   date: string
   excerpt: string
   cover?: string
+  author: string
+  category: string
+  minutes: number
   tags: string[]
   body: string
 }
@@ -14,5 +17,8 @@ export interface BlogPostMeta {
   date: string
   excerpt: string
   cover?: string
+  author: string
+  category: string
+  minutes: number
   tags: string[]
 }

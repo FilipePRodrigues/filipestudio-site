@@ -414,3 +414,15 @@ main .story-copy .pixel-label { color: var(--accent) }
 .story-art img { display: block; width: 100%; height: auto }
 .story-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
 .dark .story-art { filter: brightness(.87) saturate(.94) }
+
+.service-intro { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 1rem }
+.service-intro h1 { font-size: clamp(2.1rem, 4.3vw, 3.7rem); overflow-wrap: anywhere }
+.service-intro .story-art { margin: 0; width: 100% }
+.case-page section p { max-width: 68ch }
+@media (max-width: 760px) {
+  .service-intro { grid-template-columns: minmax(0, 1fr); gap: 0 }
+  .service-intro .story-art { max-width: 30rem; margin: 0 auto 1rem }
+}
+@media (scripting: none) {
+  .reveal, #hero-title, #topo p, #topo a { opacity: 1 !important; transform: none !important }
+}

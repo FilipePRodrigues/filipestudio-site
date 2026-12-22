@@ -1,3 +1,4 @@
+import { assetUrl } from '../lib/asset.ts'
 import { SERVICES } from '../data/content.ts'
 import { FeatureHeading } from './FeatureHeading.tsx'
 
@@ -16,13 +17,16 @@ export function Services() {
           <p className="mt-4 text-lg text-slate-600 dark:text-slate-300">
             Você quer divulgar uma oferta, apresentar sua empresa ou melhorar o site que já tem?
           </p>
+          <a href={assetUrl('servicos/')} className="mt-4 inline-block font-semibold underline underline-offset-4">Comparar serviços →</a>
         </div>
 
         <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 reveal-stagger">
           {SERVICES.map((service) => (
             <div key={service.id} className="tilt-panel reveal">
               <article className="service-card h-full">
-                <FeatureHeading kind="service" icon={service.icon} title={service.title} />
+                <a href={assetUrl('servicos/' + service.slug + '/')} className="block hover:underline">
+                  <FeatureHeading kind="service" icon={service.icon} title={service.title} />
+                </a>
                 <p className="mt-3 text-slate-600 dark:text-slate-300">{service.description}</p>
                 <ul className="mt-4 space-y-2 text-sm text-slate-500 dark:text-slate-400">
                   {service.bullets.map((bullet) => (

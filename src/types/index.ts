@@ -1,6 +1,7 @@
 export type Theme = 'light' | 'dark'
 
 export interface Service {
+  slug: string
   id: string
   title: string
   description: string

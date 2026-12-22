@@ -34,14 +34,15 @@ type Route =
   | { name: 'post'; slug: string }
 
 function parseRoute(hash: string): Route {
-  const clean = hash.replace(/^#/, '')
+  const path = location.pathname.slice(import.meta.env.BASE_URL.length).replace(/index\.html$/, '').replace(/\/$/, '')
+  const clean = path === 'blog' || path.startsWith('blog/') ? '/' + path : hash.replace(/^#/, '')
 
   if (clean === '/blog' || clean === '/blog/') {
     return { name: 'blog' }
   }
 
   if (clean.startsWith('/blog/')) {
-    return { name: 'post', slug: decodeURIComponent(clean.slice('/blog/'.length)) }
+    return { name: 'post', slug: clean.slice('/blog/'.length).replace(/\/$/, '') }
   }
 
   return { name: 'home', section: clean }
@@ -59,7 +60,7 @@ function useHashRoute(): Route {
   return route
 }
 
-function Landing({ section }: { section: string }) {
+export function Landing({ section }: { section: string }) {
   useEffect(() => {
     if (!section) {
       window.scrollTo({ top: 0, behavior: 'auto' })
@@ -90,9 +91,14 @@ function Landing({ section }: { section: string }) {
   )
 }
 
+const Directory = lazy(() => import('./components/Directory.tsx'))
 const ProjectPage = lazy(() => import('./components/ProjectPage.tsx'))
 
 export default function App() {
+  const path = location.pathname.slice(import.meta.env.BASE_URL.length).replace(/index\.html$/, '').replace(/\/$/, '')
+  if (path && !/^(?:blog(?:\/[^/]+)?|projetos\/[^/]+)$/.test(path)) {
+    return <Suspense fallback={null}><Directory path={path} /></Suspense>
+  }
   const project = location.pathname.match(/\/projetos\/([^/]+)(?:\/index\.html|\/)?$/)
   if (!project) return <Site />
   return (
@@ -116,8 +122,8 @@ function Site() {
         title: 'Blog — FilipeStudio | Corrida, rotina e vida de dev',
         description:
           'Histórias sobre atletismo, constância, rotina e os bastidores do FilipeStudio — sem papo furado.',
-        url: `${BASE_URL}#/blog`,
-        type: 'blog',
+        url: `${BASE_URL}blog/`,
+        type: 'website',
       })
     } else if (route.name === 'home') {
       setPageMeta({
@@ -136,7 +142,7 @@ function Site() {
 
   return (
     <>
-      <BrandIntro />
+      {route.name === 'home' && <BrandIntro />}
       <a
         href="#conteudo"
         className="skip-link"

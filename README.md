@@ -170,3 +170,6 @@ Belo Horizonte · MG
 <div align="center">
   <sub>Feito com ☕, React e um pouco de neon · © FilipeStudio</sub>
 </div>
+## SEO e publicação
+
+O build gera páginas estáticas, mapa do site e página 404. Execute `node scripts/check-pages.mjs` depois do build. Consulte [rotas, domínio e pautas](docs/seo.md).

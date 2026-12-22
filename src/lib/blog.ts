@@ -56,6 +56,9 @@ function toPost(path: string, raw: string): BlogPost {
     date: data.date?.trim() || '',
     excerpt: data.excerpt?.trim() || '',
     cover: cover ? assetUrl(cover) : undefined,
+    author: data.author || 'Filipe Rodrigues',
+    category: data.category || parseTags(data.tags)[0] || 'Bastidores',
+    minutes: Math.max(1, Math.ceil(body.trim().split(/\s+/).length / 200)),
     tags: parseTags(data.tags),
     body,
   }
@@ -68,7 +71,7 @@ function parseDate(value: string): number {
 
 const posts = Object.entries(modules)
   .map(([path, raw]) => toPost(path, raw))
-  .filter((post) => post.slug !== 'COMO-POSTAR')
+  .filter((post) => post.slug !== 'COMO-POSTAR' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(post.slug))
   .sort((a, b) => parseDate(b.date) - parseDate(a.date))
 
 export function getBlogPosts(): BlogPostMeta[] {

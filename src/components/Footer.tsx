@@ -1,14 +1,6 @@
-import { BRAND, NAV_LINKS, SOCIAL_LINKS, whatsappLink } from '../data/content.ts'
-import { assetUrl } from '../lib/asset.ts'
+import { BRAND, NAV_LINKS, SERVICES, SOCIAL_LINKS, whatsappLink } from '../data/content.ts'
+import { assetUrl, homeLink } from '../lib/asset.ts'
 import { MailIcon, WhatsAppIcon } from './icons.tsx'
-
-const SERVICE_LINKS = [
-  'Sites Institucionais',
-  'Landing Pages',
-  'Redesign',
-  'SEO Técnico',
-  'Manutenção',
-]
 
 const YEAR = new Date().getFullYear()
 
@@ -29,7 +21,7 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <a href="#topo" className="inline-flex items-center gap-2.5">
+            <a href={homeLink('#topo')} className="inline-flex items-center gap-2.5">
               <img
                 src={assetUrl('/monogram.svg')}
                 alt=""
@@ -81,13 +73,16 @@ export function Footer() {
             <ul className="mt-4 space-y-2.5 text-sm">
               {NAV_LINKS.map((link) => (
                 <li key={link.href}>
-                  <a href={link.href} className="footer-link">
+                  <a href={link.href.startsWith('#') ? homeLink(link.href) : link.href} className="footer-link">
                     {link.label}
                   </a>
                 </li>
               ))}
               <li>
-                <a href="#contato" className="footer-link">
+                <a href={assetUrl('projetos/')} className="footer-link">Projetos</a>
+              </li>
+              <li>
+                <a href={homeLink('#contato')} className="footer-link">
                   Contato
                 </a>
               </li>
@@ -99,9 +94,9 @@ export function Footer() {
               Serviços
             </h2>
             <ul className="mt-4 space-y-2.5 text-sm">
-              {SERVICE_LINKS.map((label) => (
+              {SERVICES.map(({title: label, slug}) => (
                 <li key={label}>
-                  <a href="#servicos" className="footer-link">
+                  <a href={assetUrl('servicos/' + slug + '/')} className="footer-link">
                     {label}
                   </a>
                 </li>

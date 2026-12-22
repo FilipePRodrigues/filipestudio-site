@@ -10,6 +10,16 @@ if (fonts) {
   else fonts.addEventListener('load', activate, { once: true })
 }
 
+// Preserva os favoritos antigos sem interpretar URLs externas.
+async function legacyBlog() {
+  const match = location.hash.match(/^#\/blog(?:\/([a-z0-9-]+))?\/?$/)
+  if (!match) return
+  if (match[1] && !(await import('./lib/blog.ts')).getBlogPost(match[1])) return
+  if (location.hash === match[0]) location.replace(import.meta.env.BASE_URL + 'blog/' + (match[1] ? match[1] + '/' : '') + location.search)
+}
+legacyBlog()
+window.addEventListener('hashchange', legacyBlog)
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

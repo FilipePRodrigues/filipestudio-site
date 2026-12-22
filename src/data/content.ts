@@ -1,3 +1,4 @@
+import { SITE_META } from '../lib/siteMeta.ts'
 import { assetUrl } from '../lib/asset.ts'
 import type {
   Benefit,
@@ -17,7 +18,7 @@ export const BRAND = {
   email: 'fprodrigues2908@gmail.com',
   phoneDisplay: '(31) 99799-8171',
   whatsappNumber: '5531997998171',
-  baseUrl: 'https://filipeprodrigues.github.io/filipestudio-site/',
+  baseUrl: SITE_META.url,
 } as const
 
 export function whatsappLink(message: string): string {
@@ -56,6 +57,7 @@ export const PIXEL_ARTS = [
 export const SERVICES: Service[] = [
   {
     id: 'institucionais',
+    slug: 'sites-institucionais',
     title: 'Sites Institucionais',
     description:
       'Para empresas que precisam apresentar serviços, equipe e formas de contato em um só lugar.',
@@ -68,6 +70,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'landing-pages',
+    slug: 'landing-pages',
     title: 'Páginas de campanha',
     description:
       'Para quem anuncia uma oferta e precisa levar o visitante do primeiro clique ao pedido de orçamento.',
@@ -80,6 +83,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'one-page',
+    slug: 'one-page',
     title: 'Página única e portfólio',
     description:
       'Para profissionais que querem reunir trabalhos, apresentação e contato em um único link.',
@@ -92,6 +96,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'redesign',
+    slug: 'redesign',
     title: 'Redesign & Otimização',
     description:
       'Para empresas cujo site ficou difícil de usar, demora para abrir ou já não representa a marca.',
@@ -100,6 +105,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'seo',
+    slug: 'seo-tecnico',
     title: 'Otimização para buscas',
     description:
       'Para quem tem um site e quer entender o que dificulta a leitura das páginas pelo Google.',
@@ -108,6 +114,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'manutencao',
+    slug: 'manutencao',
     title: 'Manutenção & Suporte',
     description:
       'Para quem precisa manter o site atualizado e ter a quem recorrer quando algo falha.',
